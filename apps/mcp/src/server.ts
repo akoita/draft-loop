@@ -8,6 +8,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
 import { type ApplicationsApi, registerApplicationTools } from "./applications.js";
+import { type AssistantCvApi, registerAssistantCvTools } from "./assistant-cv.js";
 import { type WorkJournalApi, WorkJournalApiError } from "./client.js";
 import { type CreditsApi, registerCreditTools } from "./credits.js";
 import { type DraftsApi, registerDraftTools } from "./drafts.js";
@@ -215,6 +216,8 @@ export function createWorkJournalMcpServer(
   reviewDecisions?: ReviewDecisionsApi,
   /** Another round, a pause, a resume or a stop the candidate asked for (#3412). */
   runActions?: RunActionsApi,
+  /** A CV the candidate's assistant writes (#4385); only where the deployment turns it on. */
+  assistantCv?: AssistantCvApi,
 ): McpServer {
   const server = new McpServer(
     { name: "redakloop", version: serverVersion },
@@ -294,6 +297,7 @@ export function createWorkJournalMcpServer(
     registerReviewDecisionTools(server, reviewDecisions, failure);
   }
   if (runActions !== undefined) registerRunActionTools(server, runActions, failure);
+  if (assistantCv !== undefined) registerAssistantCvTools(server, assistantCv, failure);
 
   server.registerResource(
     "work-journal-guide",

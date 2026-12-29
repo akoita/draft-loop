@@ -200,6 +200,30 @@ source.
 When a revision takes lines out, a note lists them. The writer
 puts back any line that proves more for the job than one that stayed.
 
+## A CV the person's assistant writes
+
+A prototype, off unless `DRAFT_LOOP_ASSISTANT_CV=on`. The person's own assistant takes the
+writer's place through two agent tools, under the `cv:write` scope. No form offers that
+scope yet.
+
+```mermaid
+flowchart LR
+  material["get_cv_material:<br/>job, rules, passages"] --> assistant["Assistant writes<br/>the whole CV"]
+  assistant --> check["submit_cv:<br/>code checks every line"]
+  check -->|reasons| assistant
+  check -->|save, when the person asks| run["Run: one fact reading,<br/>one review, no rewrite"]
+  run --> person["Person reviews,<br/>approves, exports"]
+```
+
+- **The material is what a run would send its writer.** Withheld sections and facts kept
+  out of a CV stay out. A long career comes in pages of 100,000 characters.
+- **It leaves Redakloop.** The passages go to the assistant's own account and its
+  provider's terms, so the assistant must ask the person first.
+- **The check calls no model and saves nothing.** A material id ties the CV to the exact
+  job, rules and passages. When one of them changes, the CV is refused.
+- **Saving starts a normal run**, with its price, consent and spend cap. The run keeps the
+  CV as its first draft and names its writer `candidate-assistant`.
+
 ## Cost
 
 Every writer call sends the same prefix: the brief, the run's context and the
@@ -264,6 +288,8 @@ Everything is in `packages/application/src/writing-loop/`:
 | `recruiter-review.ts`       | The reviewer's prompt, points and findings                      |
 | `recruiter-review-agent.ts` | The critic agent that calls the reviewer                        |
 | `printed-pages.ts`          | The text of each page as it prints                              |
+
+A CV the person's assistant writes is in `packages/application/src/assistant-cv/`.
 
 What the rounds do with a verdict is in `packages/orchestrator/src/review-agreement.ts`,
 for any critic that gives one.

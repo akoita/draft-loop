@@ -40,6 +40,8 @@ import type {
   RecordApplicationJobPageCommand,
   ReplaceApplicationJobCommand,
 } from "./application-job-page.js";
+import type { CvWritingMaterial, CvWritingMaterialCommand } from "./assistant-cv/cv-material.js";
+import type { SubmittedCv } from "./assistant-cv/submitted-cv.js";
 import type { CanonicalCandidateProfileDerivationResult } from "./candidate-profile-derivation.js";
 import type { CanonicalCandidateProfileDerivationEstimate } from "./candidate-profile-derivation-estimate.js";
 import type {
@@ -290,6 +292,8 @@ export interface StartRunCommand {
   readonly writingPolicyOverrideChecksum?: string;
   /** The application the run belongs to; omitted means the workspace's default application. */
   readonly applicationId?: string;
+  /** A CV the candidate's assistant wrote (#4385), which the run reviews instead of writing one. */
+  readonly submittedCv?: SubmittedCv;
 }
 
 export interface ModelProfileReference {
@@ -714,6 +718,13 @@ export interface ApplicationDriver {
   readonly previewEvidenceMode?: (
     command: EvidenceModePreviewCommand,
   ) => Promise<EvidenceModePreview | undefined>;
+  /**
+   * The job, rules and passages the candidate's own assistant writes a CV from (#4385), as a run
+   * started now would send them to its writer. Saves nothing.
+   */
+  readonly readCvWritingMaterial?: (
+    command: CvWritingMaterialCommand,
+  ) => Promise<CvWritingMaterial>;
   /** Job applications inside the workspace (ADR 0010); the default one is always listed first. */
   readonly createApplication?: (command: CreateApplicationCommand) => Promise<ApplicationView>;
   readonly listApplications?: (
@@ -992,6 +1003,11 @@ export function createApplicationService(driver: ApplicationDriver): Application
       driver.previewEvidenceMode === undefined
         ? undefined
         : driver.previewEvidenceMode({ ...command, root: requireRoot(command.root) }),
+    readCvWritingMaterial: async (command) => {
+      if (driver.readCvWritingMaterial === undefined)
+        throw new CliUserError("This application driver does not hand over a CV's material.");
+      return driver.readCvWritingMaterial({ ...command, root: requireRoot(command.root) });
+    },
     createApplication: async (command) =>
       requireApplicationApi(driver.createApplication)({
         ...command,

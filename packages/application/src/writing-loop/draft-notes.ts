@@ -8,6 +8,7 @@ import { restoreMissingContact } from "../author-contact-restore.js";
 import { measurePageFit, measurePrintSize, wantedBodyPt } from "../author-page-fit.js";
 import { missingRoleFindings } from "../author-role-presence.js";
 import type { RoleFrame } from "../role-frame.js";
+import type { DraftEvidence } from "./draft-artifact.js";
 import type { CvDraft } from "./line-format.js";
 
 /*
@@ -177,4 +178,22 @@ export function draftNotes({ artifact, context, frame, nameOf }: DraftNotesInput
     .map((section) => `The CV has no ${section} section, and one is required.`);
 
   return [...new Set([...length, ...missing, ...details, ...roles, ...bare, ...runs, ...checks])];
+}
+
+/** Every note on the CV as a whole: the draft checks, its size on paper and what a revision lost. */
+export function wholeCvNotes(input: {
+  readonly evidence: Pick<DraftEvidence, "build" | "draft">;
+  readonly draft: CvDraft;
+  readonly context: DraftNotesInput["context"];
+  readonly frame?: RoleFrame | undefined;
+}): string[] {
+  const { evidence, draft, context, frame } = input;
+  const { artifact, names } = evidence.build(draft);
+  const pageTarget = context.writingPolicy?.preferences?.pageTarget;
+  return [
+    ...draftNotes({ artifact, context, frame, nameOf: (id) => names.get(id) }),
+    printSizeNote(artifact, pageTarget),
+    freeRoomNote(artifact, pageTarget),
+    removedLinesNote(evidence.draft, draft),
+  ].filter((note) => note !== undefined);
 }

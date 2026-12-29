@@ -415,6 +415,8 @@ returns career evidence, and approving stays with the candidate.
 | `draft_interview_prep`      | `runs:start`        | Drafts and saves interview questions with talking points, within the cap                                                                     |
 | `get_cover_letter_kit`      | `runs:start`        | Prepares and saves a cover letter writing kit with its cited facts, never a letter, within the cap                                           |
 | `check_cover_letter`        | `runs:start`        | Checks a letter the candidate wrote: unsupported claims, unanswered requirements, machine-sounding wording; stores nothing, within the cap   |
+| `get_cv_material` | `cv:write` | Prototype, only with `DRAFT_LOOP_ASSISTANT_CV=on`: gives the job, the candidate's rules and their career passages, page by page, for a CV the agent writes itself |
+| `submit_cv` | `cv:write` | Prototype, same setting: checks that CV by code and, when the candidate asks to save it, starts a run that reviews it once; saving also needs `runs:start` |
 | `send_feedback`             | `journal`           | Passes the candidate's own note about Redakloop to the people who run it                                                                     |
 | `add_project`               | `evidence:write`    | Files a project card about one repository, pending the candidate's approval                                                                  |
 | `get_profile`               | `profile:suggest`   | Reads the reviewed career profile with fact ids, without the facts marked never-say                                                          |

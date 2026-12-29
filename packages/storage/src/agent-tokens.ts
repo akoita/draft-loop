@@ -17,7 +17,9 @@
  * `profile:suggest` (#3072) reads the reviewed career profile and files suggested updates;
  * `review:read` (#3406) reads a run's review: the draft under review and its findings;
  * `review:decide` (#3410) records the candidate's decisions on findings and their block edits,
- * never the approval.
+ * never the approval;
+ * `cv:write` (#4385) reads the career passages a CV is written from and checks that CV. It works
+ * only where the deployment turns it on, and the token form does not offer it yet.
  */
 export const agentTokenScopes = [
   "journal",
@@ -29,6 +31,7 @@ export const agentTokenScopes = [
   "profile:suggest",
   "review:read",
   "review:decide",
+  "cv:write",
 ] as const;
 export type AgentTokenScope = (typeof agentTokenScopes)[number];
 

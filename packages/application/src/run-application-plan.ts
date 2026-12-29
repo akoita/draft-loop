@@ -24,6 +24,7 @@ import { type RunCostForecast, runCostForecastAttributes } from "./run-cost-fore
 import type { RunCvSelectionHook } from "./run-cv-selection.js";
 import type { RunPhaseTracer } from "./run-phase-spans.js";
 import type { RequirementEvidenceGradeHook } from "./run-requirement-evidence-grade.js";
+import type { WriterEdits } from "./writing-loop/line-format.js";
 
 export const applicationPlanEventType = "run.application-plan";
 
@@ -65,6 +66,8 @@ export interface RunRecorders {
   readonly roleFrame?: () => Promise<RoleFrame | undefined>;
   /** The imported certifications that have expired (#4231); absent checks none. */
   readonly expiredCertifications?: () => Promise<readonly ExpiredCertification[]>;
+  /** The CV the candidate's assistant wrote for the run (#4385), in place of a first draft. */
+  readonly submittedCv?: (runId: string) => Promise<WriterEdits | undefined>;
   /** The deployment's fallback critic (#3131); absent keeps the configured critic only. */
   readonly criticFallback?: RunCriticFallback;
 }

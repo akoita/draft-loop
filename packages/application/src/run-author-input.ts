@@ -6,6 +6,7 @@ import {
 } from "@draft-loop/orchestrator";
 import type { AuditTrailStoragePort } from "@draft-loop/storage";
 import { z } from "zod";
+import { withSubmittedCv } from "./assistant-cv/submitted-cv.js";
 import { CliUserError } from "./cli-user-error.js";
 import { withExpiredCertificationCheck } from "./expired-certifications.js";
 import { profileFactEvidenceIdPrefix } from "./profile-fact-evidence.js";
@@ -210,7 +211,7 @@ export function authorRecorderDependencies(
   | "selectionFills"
   | "restoreCvSelection"
 > &
-  Pick<RunRecorders, "expiredCertifications"> {
+  Pick<RunRecorders, "expiredCertifications" | "submittedCv"> {
   if (recorders === undefined) return {};
   return {
     recordAuthorInput: recorders.recordAuthorInput,
@@ -222,6 +223,7 @@ export function authorRecorderDependencies(
     ...(recorders.expiredCertifications === undefined
       ? {}
       : { expiredCertifications: recorders.expiredCertifications }),
+    ...(recorders.submittedCv === undefined ? {} : { submittedCv: recorders.submittedCv }),
     ...(recorders.cvSelection === undefined
       ? {}
       : {
@@ -253,21 +255,27 @@ export function createRecordedAuthorAgent(
   identity: { readonly company: string; readonly modelId: string },
   {
     expiredCertifications,
+    submittedCv,
     ...deps
   }: Omit<
     ProviderAuthorAgentDependencies,
     "context" | "authorCompany" | "authorModel" | "userError" | "createAdapter"
   > &
     Pick<WritingLoopAuthorDependencies, "createAdapter"> &
-    Pick<RunRecorders, "expiredCertifications">,
+    Pick<RunRecorders, "expiredCertifications" | "submittedCv">,
   writesInLoop = writingLoopEnabled(),
 ) {
-  const author = (writesInLoop ? createWritingLoopAuthorAgent : createProviderAuthorAgent)({
+  const shared = {
     ...deps,
     context,
     authorCompany: identity.company,
     authorModel: identity.modelId,
-    userError: (message) => new CliUserError(message),
-  });
+    userError: (message: string) => new CliUserError(message),
+  };
+  const author = withSubmittedCv(
+    (writesInLoop ? createWritingLoopAuthorAgent : createProviderAuthorAgent)(shared),
+    submittedCv,
+    (submitted) => createWritingLoopAuthorAgent({ ...shared, submitted }),
+  );
   return withExpiredCertificationCheck(author, expiredCertifications);
 }

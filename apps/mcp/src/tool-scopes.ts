@@ -27,6 +27,8 @@ export const toolScopes: Readonly<Record<string, string | null>> = {
   draft_interview_prep: "runs:start",
   get_cover_letter_kit: "runs:start",
   check_cover_letter: "runs:start",
+  get_cv_material: "cv:write",
+  submit_cv: "cv:write",
   add_project: "evidence:write",
   get_profile: "profile:suggest",
   suggest_profile_update: "profile:suggest",

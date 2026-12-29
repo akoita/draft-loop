@@ -87,6 +87,10 @@
       "types": "./src/cover-letter-kit.ts",
       "import": "./src/cover-letter-kit.ts"
     },
+    "./assistant-cv": {
+      "types": "./src/assistant-cv.ts",
+      "import": "./src/assistant-cv.ts"
+    },
     "./cover-letter-check": {
       "types": "./src/cover-letter-check.ts",
       "import": "./src/cover-letter-check.ts"

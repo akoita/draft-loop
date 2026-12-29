@@ -17,6 +17,7 @@ import {
   applicationPastedJobMaxLength,
   applicationSchema,
 } from "@draft-loop/schemas/application";
+import type { AuditTrailStoragePort } from "@draft-loop/storage";
 import type {
   ApplicationBriefSummary,
   ApplicationExportSummary,
@@ -32,6 +33,7 @@ import {
   withApplicationLanguage,
 } from "./application-language.js";
 import { defaultApplicationName, suggestedApplicationName } from "./application-name.js";
+import { recordSubmittedCv, type SubmittedCv } from "./assistant-cv/submitted-cv.js";
 import {
   type CandidateProfileFreshnessSelection,
   withCandidateProfileFreshness,
@@ -642,7 +644,10 @@ export interface RunApplication {
     config: Config,
   ) => Config;
   readonly bind: (
-    storage: { readonly applications: ApplicationStoragePort },
+    storage: { readonly applications: ApplicationStoragePort } & Pick<
+      AuditTrailStoragePort,
+      "appendAuditEvent"
+    >,
     workspaceId: string,
     runId: string,
   ) => Promise<void>;
@@ -660,10 +665,29 @@ const defaultRunApplication: RunApplication = {
 export async function resolveRunApplication(
   root: string,
   workspace: WorkspaceIdentity,
-  options: {
-    readonly applicationId?: string | undefined;
-    readonly opportunityBrief?: { readonly briefId: string } | undefined;
-  },
+  options: RunApplicationOptions & { readonly submittedCv?: SubmittedCv | undefined },
+): Promise<RunApplication> {
+  const application = await chosenRunApplication(root, workspace, options);
+  const { submittedCv } = options;
+  if (submittedCv === undefined) return application;
+  return {
+    ...application,
+    bind: async (target, workspaceId, runId) => {
+      await application.bind(target, workspaceId, runId);
+      await recordSubmittedCv(target, workspaceId, runId, submittedCv);
+    },
+  };
+}
+
+interface RunApplicationOptions {
+  readonly applicationId?: string | undefined;
+  readonly opportunityBrief?: { readonly briefId: string } | undefined;
+}
+
+async function chosenRunApplication(
+  root: string,
+  workspace: WorkspaceIdentity,
+  options: RunApplicationOptions,
 ): Promise<RunApplication> {
   const requested = options.applicationId ?? defaultApplicationId;
   if (requested === defaultApplicationId && options.opportunityBrief === undefined) {

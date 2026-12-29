@@ -13,6 +13,11 @@ import type {
   RunTracer,
 } from "@draft-loop/orchestrator";
 import { modelProfileSchema } from "@draft-loop/schemas/model-profile";
+import {
+  type SubmittedCv,
+  type SubmittedCvLocation,
+  submittedCvBudget,
+} from "./assistant-cv/submitted-cv.js";
 import type { RunCriticFallback } from "./critic-fallback.js";
 import { isGoogleGemini4AuthorProfile } from "./gemini-4-profiles.js";
 import { isGoogleGeminiAuthorProfile } from "./gemini-development-profile.js";
@@ -46,6 +51,8 @@ export interface RunOptions {
   readonly runId?: string;
   /** The application the run belongs to; omitted means the workspace's default application. */
   readonly applicationId?: string;
+  /** The assistant's CV the run reviews instead of writing one (#4385); start-only. */
+  readonly submittedCv?: SubmittedCv;
   readonly allowProviderData?: boolean;
   readonly opportunityBrief?: OpportunityBriefSelection;
   readonly candidateProfile?: CandidateProfileSelection;
@@ -77,6 +84,7 @@ export type ResumeRunOptions = Omit<
   RunOptions,
   | "opportunityBrief"
   | "candidateProfile"
+  | "submittedCv"
   | "modelProfiles"
   | "modelProfileRegistry"
   | "writingPolicyOverrideChecksum"
@@ -99,6 +107,7 @@ export function projectStartRunOptions(
   return {
     ...(command.runId === undefined ? {} : { runId: command.runId }),
     ...(command.applicationId === undefined ? {} : { applicationId: command.applicationId }),
+    ...(command.submittedCv === undefined ? {} : { submittedCv: command.submittedCv }),
     ...(command.allowProviderData === undefined
       ? {}
       : { allowProviderData: command.allowProviderData }),
@@ -139,12 +148,17 @@ export function projectResumeRunOptions(
 }
 
 /** What the engine's resume takes from the options of a resumed run. */
-export function engineResumeOptions(
+export async function engineResumeOptions(
   options: Pick<ResumeRunOptions, "signal" | "draftContinuation">,
   context: ContextSnapshot,
-  budget: RunBudget,
-): ResumeOptions {
+  workspaceBudget: RunBudget,
+  run: Omit<SubmittedCvLocation, "workspaceId">,
+): Promise<ResumeOptions> {
   const { signal, draftContinuation } = options;
+  const budget = await submittedCvBudget(
+    { ...run, workspaceId: context.workspaceId },
+    workspaceBudget,
+  );
   return {
     context,
     budget,

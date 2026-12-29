@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 
 import { z } from "zod";
+import { readCvWritingMaterial } from "./assistant-cv/cv-material.js";
 import { previewEvidenceMode } from "./evidence-mode-preview.js";
 import type { FullSourceFallbackReason } from "./full-source-evidence.js";
 import type { ApplicationDriver, StatusCommand } from "./index.js";
@@ -95,6 +96,7 @@ export function withRunHistoryReaders(
   return {
     ...driver,
     previewEvidenceMode: async (command) => previewEvidenceMode(command, options),
+    readCvWritingMaterial: async (command) => readCvWritingMaterial(command),
     readRunEvidenceMode: async (command) => readRunEvidenceMode(command),
     readRunApplicationPlan: async (command) => readRunApplicationPlan(command),
     readRunAuthorInput: async (command) => readRunAuthorInput(command),

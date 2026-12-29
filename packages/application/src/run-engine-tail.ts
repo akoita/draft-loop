@@ -1,5 +1,6 @@
 import type { ContextSnapshot, RetrievalPort } from "@draft-loop/domain";
 import type { CoverageJudgementPlanner } from "@draft-loop/orchestrator";
+import { readSubmittedCv } from "./assistant-cv/submitted-cv.js";
 import { runRoleFrameLoader } from "./author-role-presence.js";
 import type { CandidateKnowledgeSensitivityExclusions } from "./candidate-knowledge-sensitivity-exclusion.js";
 import { readExpiredCertifications } from "./expired-certifications.js";
@@ -69,6 +70,7 @@ export function runEngineTail(
         ),
         recordCallEvidence: runCallEvidenceRecorder(storage, workspaceId, retrieval),
         expiredCertifications: () => readExpiredCertifications(root),
+        submittedCv: (runId) => readSubmittedCv({ storage, workspaceId, runId }),
         ...withSelection(selectionHook(retrieval, storage, workspaceId)),
         ...withRoleFrame(
           runRoleFrameLoader(storage, workspaceId, retrieval?.selectionContext, () =>
