@@ -56,12 +56,12 @@ and consent apply in sign-in mode only, unless a section says otherwise.
 Each server app is an adapter, and holds no domain logic. The full rules are in
 the repository's `AGENTS.md`.
 
-| App                                | Owns                                                                                                                                                                                                                                                                                                                    | Never owns                                                                              |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| API (`apps/api`)                   | Zod-typed `/v1` routes over `ApplicationService`, the OpenAPI document generated from them, request authentication, serving each request from its caller's tenant, membership and operator routes, idempotent run starts that queue the run, the error shape, the public pages, the support assistant and transactional email     | Domain logic, storage engines, provider calls                                           |
-| Worker (`apps/worker`)             | Claiming queued runs and resuming each from its last saved step. Requeuing a run paused by a usage or rate limit. Extracting queued briefs and deriving queued profiles. Stopping within Cloud Run's shutdown notice.                                                                                                   | Domain logic, provider calls outside the application service, job payloads with content |
+| App                                | Owns                                                                                                                                                                                                                                                                                                                                                                                     | Never owns                                                                              |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| API (`apps/api`)                   | Zod-typed `/v1` routes over `ApplicationService`, the OpenAPI document generated from them, request authentication, serving each request from its caller's tenant, membership and operator routes, idempotent run starts that queue the run, the error shape, the public pages, the support assistant and transactional email                                                            | Domain logic, storage engines, provider calls                                           |
+| Worker (`apps/worker`)             | Claiming queued runs and resuming each from its last saved step. Requeuing a run paused by a usage or rate limit. Extracting queued briefs and deriving queued profiles. Stopping within Cloud Run's shutdown notice.                                                                                                                                                                    | Domain logic, provider calls outside the application service, job payloads with content |
 | Page fetcher (`apps/page-fetcher`) | The only runtime that reaches public web servers: one `POST /v1/fetch` hop per request, of an approved job page or of a public GitHub repository the person lets Redakloop read, through the pinned fetcher. It answers the hop's status, content type, redirect target and at most one byte past intake's limit, and logs the host only. Cloud Run's IAM check decides who may call it. | A database, secrets, candidate material, text extraction, following redirects           |
-| Web screen (`apps/web`)            | The browser screen over `/v1`, served by the API on the same origin, with a client typed from the OpenAPI document                                                                                                                                                                                                      | Domain logic, imports of `apps/api` or server packages, provider calls                  |
+| Web screen (`apps/web`)            | The browser screen over `/v1`, served by the API on the same origin, with a client typed from the OpenAPI document                                                                                                                                                                                                                                                                       | Domain logic, imports of `apps/api` or server packages, provider calls                  |
 
 The worker extracts a queued brief only while the brief is still at the queued
 version and its job text matches the checksum. A derivation stops within
@@ -79,7 +79,7 @@ the identity provider (authorization code with PKCE), and is kept in the tab.
 | Header                                                          | Carries a service status dot, the credit balance (sign-in mode), and Sign out. A red strip shows when the service cannot be reached.                                                                                                                                              |
 | Records (`oidc` mode)                                           | Lists the caller's candidate records and switches between them. Owners and admins assign members, export a record's archive and delete a record. Each record opens on the shared Home and New application screens (`shared-screens.tsx`).                                         |
 | Start dialog (`start-panels.tsx`, sign-in mode)                 | Shows the run's credit estimate and asks for consent to send material to the workspace's providers, holding Start until it is recorded. It explains a plan refusal in plain words.                                                                                                |
-| `host-port.ts` and the `*-host.ts` files | Gives the shared screens everything they can do as typed API calls, one file per subject. `review-host.ts` also keeps which application and run is open. |
+| `host-port.ts` and the `*-host.ts` files                        | Gives the shared screens everything they can do as typed API calls, one file per subject. `review-host.ts` also keeps which application and run is open.                                                                                                                          |
 | `profile-host.ts`                                               | Derives the career profile on the worker, with progress and cancel, then reads, edits and reviews it, so a run binds a reviewed version.                                                                                                                                          |
 | `review-actions.ts`                                             | Starts a run from the reviewed brief and an optional reviewed profile. It then decides findings, edits blocks, approves, asks for a revision, pauses, resumes, stops and exports, reading the review state again after each. Autopilot and provider recovery are refused for now. |
 | `knowledge-host.ts`                                             | Uploads a file from the browser's picker, lists only the bases the record owns, and selects one, in one store per tenant. Folders, URLs and store switching stay hidden.                                                                                                          |
@@ -583,7 +583,7 @@ of them through a revision round
 | `PATCH /v1/workspaces/:id/opportunities/:briefId` | Saves a brief edit as a new draft version. `GET .../versions` lists numbers, statuses and dates.                                                                                                                                 | A stale `expectedVersion` answers 409 `brief_version_stale`                                                    |
 
 - **Default models.** A side the request leaves out gets the Balanced preset,
-  Claude Sonnet 5.5 as the author and GPT-6.1 Terra as the critic. The CLI keeps
+  Claude Sonnet 5.6 as the author and GPT-6.1 Terra as the critic. The CLI keeps
   the cheaper Economy pair as its default. The Anthropic-only presets use a
   different Claude model on each side, so they need no override.
 - **Testing-only models.** Claude Haiku 5.5 and GPT-6 Luna check the workflow
@@ -593,8 +593,11 @@ of them through a revision round
   the API. No default pair ever uses them.
 - **Models the provider keeps content for.** Anthropic keeps what is sent to
   Claude Opus 5.6 for 30 days. The consent screen says providers keep nothing,
-  so the catalog leaves the model out and every Claude route refuses it before
-  sending (`packages/model-gateway/src/retained-models.ts`).
+  so the catalog leaves the model and its presets out and every Claude route
+  refuses it before sending. `DRAFT_LOOP_RETAINED_MODELS=on`, on the API and the
+  worker, allows it on the direct Claude API
+  (`packages/model-gateway/src/retained-models.ts`). It is for a test
+  environment whose users know about the retention.
 - **Autopilot** is on for a new hosted workspace unless the request turns it
   off. A run then revises through the critic's blocking findings up to its
   round limit.
@@ -753,7 +756,7 @@ flowchart LR
   the copy alone. An unknown, stopped or expired link and a reader it was not
   shared with get the same 404.
 - **End.** Stopping deletes the copy at once. A share lasts 7, 30 or 90 days;
-A share lasts 7, 30 or 90 days,
+  A share lasts 7, 30 or 90 days,
   and sharing a newer version keeps its end date;
   the worker deletes expired copies at each start (`review-share-expiry.ts`).
   Closing a record or an organisation for erasure deletes its shares first.

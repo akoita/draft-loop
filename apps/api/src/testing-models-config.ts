@@ -1,3 +1,5 @@
+import { readRetainedModels } from "@draft-loop/model-gateway";
+
 import { ApiConfigError } from "./config.js";
 
 /**
@@ -10,4 +12,13 @@ export function readTestingModels(env: NodeJS.ProcessEnv): boolean {
   if (value === "" || value === "off") return false;
   if (value === "on") return true;
   throw new ApiConfigError("DRAFT_LOOP_TESTING_MODELS must be on or off.");
+}
+
+/** `DRAFT_LOOP_RETAINED_MODELS`, which the worker reads too, refused with the API's own error. */
+export function readApiRetainedModels(env: NodeJS.ProcessEnv): boolean {
+  try {
+    return readRetainedModels(env);
+  } catch (error) {
+    throw new ApiConfigError((error as Error).message);
+  }
 }

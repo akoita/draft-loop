@@ -8,6 +8,7 @@ import {
   createSecretManagerCredentialResolver,
   type HostedAnthropicRouteOptions,
   type OpenAiEndpoint,
+  readRetainedModels,
   type SecretVersionReader,
   vertexClaudeLocation,
 } from "@draft-loop/model-gateway";
@@ -32,6 +33,17 @@ export interface ModelGatewayConfig {
   readonly openAiEndpoint: OpenAiEndpoint;
   /** Present only when the deployment allows the direct Claude API as a fallback. */
   readonly anthropicKeySecret?: string;
+  /** Whether runs may use models whose provider keeps the content; needs the Claude API fallback. */
+  readonly retainedModels: boolean;
+}
+
+/** `DRAFT_LOOP_RETAINED_MODELS`, refused with the worker's own error. */
+export function readWorkerRetainedModels(env: NodeJS.ProcessEnv): boolean {
+  try {
+    return readRetainedModels(env);
+  } catch (error) {
+    throw new WorkerConfigError((error as Error).message, { cause: error });
+  }
 }
 
 const optional = (env: NodeJS.ProcessEnv, name: string): string | undefined => {
@@ -81,7 +93,14 @@ export function readModelGatewayConfig(env: NodeJS.ProcessEnv): ModelGatewayConf
       "DRAFT_LOOP_ANTHROPIC_KEY_SECRET is set but the Claude API fallback is off.",
     );
   }
+  const retainedModels = readWorkerRetainedModels(env);
+  if (retainedModels && fallback === "false") {
+    throw new WorkerConfigError(
+      "DRAFT_LOOP_RETAINED_MODELS needs the Claude API fallback, which serves those models.",
+    );
+  }
   return {
+    retainedModels,
     vertexProjectId,
     vertexLocation,
     vertexPriceFactor,
@@ -130,6 +149,7 @@ export function workerProviderOptions(
       ...dependencies.vertex,
     },
     anthropicFallback: config.anthropicKeySecret !== undefined,
+    allowRetainedModels: config.retainedModels,
     resolveCredential,
     ...(dependencies.anthropicApiClient === undefined
       ? {}

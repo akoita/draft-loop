@@ -77,7 +77,7 @@ describe("registry-derived model-suggestion preflight", () => {
       ["anthropic", "claude-haiku-5-5", "author"],
       ["openai", "gpt-6-luna", "critic"],
       ["anthropic", "claude-opus-5-5", "author"],
-      ["openai", "gpt-6.1-sol", "critic"],
+      ["openai", "gpt-6.2-sol", "critic"],
     ]);
     // The opt-in Balanced models (Claude Sonnet 5.5, GPT-6.1 Terra) are outside the preflight cohort.
     expect(plan.rows.some(({ modelId }) => modelId === "claude-sonnet-5-5")).toBe(false);
@@ -251,7 +251,7 @@ describe("registry-derived model-suggestion preflight", () => {
 
   it("uses one bounded request per API destination and reports only exact ready output", async () => {
     const { factories, calls } = apiFactories((provider, modelId) => {
-      if (provider === "openai" && modelId === "gpt-6.1-sol") return { ready: false };
+      if (provider === "openai" && modelId === "gpt-6.2-sol") return { ready: false };
       if (provider === "openai" && modelId === "gpt-optional-synthetic")
         return { ready: true, extra: "discard" };
       return { ready: true };
@@ -286,7 +286,7 @@ describe("registry-derived model-suggestion preflight", () => {
     expect(resolveCredential).toHaveBeenCalledTimes(5);
     expect(result.passed).toBe(false);
     expect(result.checkedAtISO).toBe("2026-09-30T12:00:00.000Z");
-    expect(result.rows.find((row) => row.modelId === "gpt-6.1-sol")).toMatchObject({
+    expect(result.rows.find((row) => row.modelId === "gpt-6.2-sol")).toMatchObject({
       required: true,
       status: "unavailable",
       reason: "invalid-response",
@@ -356,7 +356,7 @@ describe("registry-derived model-suggestion preflight", () => {
             create: async (params: Record<string, unknown>) => {
               const modelId = String(params.model);
               calls.push(modelId);
-              if (modelId === "gpt-6.1-sol") {
+              if (modelId === "gpt-6.2-sol") {
                 gptSolCalls += 1;
                 throw new ProviderAdapterError("openai", "rate-limit", providerErrorMarker);
               }
@@ -375,7 +375,7 @@ describe("registry-derived model-suggestion preflight", () => {
     });
     expect(gptSolCalls).toBe(1);
     expect(calls).toHaveLength(4);
-    expect(result.rows.find((row) => row.modelId === "gpt-6.1-sol")?.reason).toBe("rate-limit");
+    expect(result.rows.find((row) => row.modelId === "gpt-6.2-sol")?.reason).toBe("rate-limit");
     expect(result.rows.filter((row) => row.status === "available")).toHaveLength(3);
     expect(result.passed).toBe(false);
     expect(JSON.stringify(result)).not.toContain(providerErrorMarker);

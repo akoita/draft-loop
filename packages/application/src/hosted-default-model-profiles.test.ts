@@ -33,13 +33,27 @@ describe("hosted runs without named profiles", () => {
   it("bind each side of a custom pair to its own model's profile (#4117)", () => {
     expect(
       presetProfileReferencesFor({
-        author: { company: "anthropic", model: "claude-sonnet-5-5" },
+        author: { company: "anthropic", model: "claude-sonnet-5-6" },
         critic: economyModels.critic,
       }),
     ).toEqual({
       author: getModelProfilePreset("balanced").author,
       critic: getModelProfilePreset("economy").critic,
     });
+  });
+
+  it("still bind a workspace on the models a preset held before they were replaced", () => {
+    for (const [author, critic, authorVersion, criticId] of [
+      ["claude-sonnet-5-5", "gpt-6.1-terra", 6, "balanced-openai-critic"],
+      ["claude-opus-5-5", "gpt-6.1-sol", 2, "standard-openai-critic"],
+    ] as const) {
+      const references = presetProfileReferencesFor({
+        author: { company: "anthropic", model: author },
+        critic: { company: "openai", model: critic },
+      });
+      expect(references?.author.version).toBe(authorVersion);
+      expect(references?.critic.id).toBe(criticId);
+    }
   });
 
   it("leave a model no preset holds without profiles", () => {

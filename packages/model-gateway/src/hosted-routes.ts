@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { ModelSelection } from "@draft-loop/domain";
+import { isContentRetainedModel } from "@draft-loop/domain/content-retained-models";
 import {
   type AnthropicClient,
   createAnthropicAdapter,
@@ -46,11 +47,11 @@ export function createOpenAiClient(apiKey: string, endpoint: OpenAiEndpoint): Op
 /**
  * A direct Claude API client, for the opt-in fallback route and the self-hosted `direct` routes.
  * Retries stay with the adapter; `fetch` replaces the transport, for tests. A model whose provider
- * keeps the content is refused before any call.
+ * keeps the content is refused before any call, unless the deployment allows those models.
  */
 export function createAnthropicApiClient(
   apiKey: string,
-  options: { readonly fetch?: typeof fetch } = {},
+  options: { readonly fetch?: typeof fetch; readonly allowRetainedModels?: boolean } = {},
 ): AnthropicClient {
   return streamingAnthropicClient(
     new Anthropic({
@@ -58,7 +59,7 @@ export function createAnthropicApiClient(
       maxRetries: 0,
       ...(options.fetch === undefined ? {} : { fetch: options.fetch }),
     }),
-    refuseRetainedModel,
+    options.allowRetainedModels === true ? undefined : refuseRetainedModel,
   );
 }
 
@@ -77,6 +78,11 @@ export interface HostedAnthropicRouteOptions {
    * stays without it until a live check shows it accepts the fallback credit.
    */
   readonly refusalFallback?: ClaudeRefusalFallbackSetting;
+  /**
+   * Whether the deployment calls models whose provider keeps the content (`retained-models.ts`).
+   * They are not on the Vertex AI list, so they take the direct Claude API and need the fallback.
+   */
+  readonly allowRetainedModels?: boolean;
 }
 
 interface RouteInput {
@@ -98,6 +104,8 @@ export interface DirectAnthropicRouteOptions {
    * retries once on it. Unset, a refusal fails the step.
    */
   readonly refusalFallback?: ClaudeRefusalFallbackSetting;
+  /** Whether the deployment calls models whose provider keeps the content. */
+  readonly allowRetainedModels?: boolean;
 }
 
 /**
@@ -108,7 +116,10 @@ export interface DirectAnthropicRouteOptions {
 export function createDirectAnthropicRoute(
   options: DirectAnthropicRouteOptions,
 ): AnthropicRouteBuilder {
-  const apiClient = options.anthropicApiClient ?? createAnthropicApiClient;
+  const allowRetainedModels = options.allowRetainedModels === true;
+  const apiClient =
+    options.anthropicApiClient ??
+    ((apiKey: string) => createAnthropicApiClient(apiKey, { allowRetainedModels }));
   return (input) => {
     const refusalFallback = claudeRefusalFallbackFor(
       options.refusalFallback,
@@ -155,8 +166,16 @@ export function createHostedAnthropicRoute(
       ? {}
       : { anthropicApiClient: options.anthropicApiClient }),
     ...(options.refusalFallback === undefined ? {} : { refusalFallback: options.refusalFallback }),
+    allowRetainedModels: options.allowRetainedModels === true,
   });
   return (input) => {
+    if (
+      options.allowRetainedModels === true &&
+      options.anthropicFallback &&
+      isContentRetainedModel(input.configuredModel.modelId)
+    ) {
+      return direct(input);
+    }
     const adapterOptions = {
       configuredModel: input.configuredModel,
       ...(input.pricing === undefined ? {} : { pricing: input.pricing }),

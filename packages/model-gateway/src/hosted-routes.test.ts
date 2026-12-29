@@ -71,6 +71,30 @@ function route(status: number, fallback: { key?: string } | undefined) {
 }
 
 describe("hosted Anthropic route", () => {
+  it("sends an allowed retained model to the direct Claude API, never to Vertex AI", async () => {
+    const vertex = scriptedVertex(200);
+    const direct = directClient();
+    const build = createHostedAnthropicRoute({
+      vertex: {
+        projectId: "synthetic-project",
+        location: "eu",
+        locationPriceFactor: 1.1,
+        auth,
+        fetch: vertex.fetchImpl,
+      },
+      anthropicFallback: true,
+      allowRetainedModels: true,
+      resolveCredential: async () => "synthetic-key",
+      anthropicApiClient: () => direct.client,
+    });
+    const opus = { ...model, modelId: "claude-opus-5-6" };
+
+    const adapter = build({ configuredModel: opus, pricing, retry: { maxRetries: 0 } });
+
+    expect(adapter.route).toBe("anthropic-api");
+    expect(vertex.calls).toEqual([]);
+  });
+
   it("serves the author from Claude on Vertex AI at the location's price, reading no key", async () => {
     const { adapter, vertex, resolveCredential } = route(200, undefined);
 

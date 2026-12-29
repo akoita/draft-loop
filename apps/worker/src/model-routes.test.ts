@@ -47,6 +47,7 @@ describe("readModelGatewayConfig", () => {
       vertexPriceFactor: 1.1,
       openAiKeySecret: env.DRAFT_LOOP_OPENAI_KEY_SECRET,
       openAiEndpoint: "eu",
+      retainedModels: false,
     });
     expect(
       readModelGatewayConfig({
@@ -56,6 +57,21 @@ describe("readModelGatewayConfig", () => {
         DRAFT_LOOP_ANTHROPIC_KEY_SECRET: "projects/synthetic/secrets/claude-key/versions/3",
       }),
     ).toMatchObject({ vertexLocation: "eu", anthropicKeySecret: expect.any(String) });
+  });
+
+  it("allows models whose provider keeps content only beside the Claude API fallback", () => {
+    const allowed = { ...env, DRAFT_LOOP_RETAINED_MODELS: "on" };
+    expect(() => readModelGatewayConfig(allowed)).toThrow(/needs the Claude API fallback/u);
+    expect(
+      readModelGatewayConfig({
+        ...allowed,
+        DRAFT_LOOP_ANTHROPIC_FALLBACK: "true",
+        DRAFT_LOOP_ANTHROPIC_KEY_SECRET: "projects/synthetic/secrets/claude-key/versions/3",
+      })?.retainedModels,
+    ).toBe(true);
+    expect(() => readModelGatewayConfig({ ...env, DRAFT_LOOP_RETAINED_MODELS: "yes" })).toThrow(
+      WorkerConfigError,
+    );
   });
 
   it.each([

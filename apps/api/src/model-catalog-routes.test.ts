@@ -33,11 +33,13 @@ let app: FastifyInstance;
 async function readCatalog(
   localModels?: readonly string[],
   testingModels?: boolean,
+  retainedModels?: boolean,
 ): Promise<Catalog> {
   app = await buildApi({
     ownerToken,
     ...(localModels === undefined ? {} : { localModels }),
     ...(testingModels === undefined ? {} : { testingModels }),
+    ...(retainedModels === undefined ? {} : { retainedModels }),
     application: {
       service: {} as never,
       workspaceRoot: (workspaceId) => `/tenants/owner/workspaces/${workspaceId}`,
@@ -85,6 +87,19 @@ describe("hosted model catalog", () => {
     expect(models).not.toContain("claude-opus-5-6");
   });
 
+  it("offers Claude Opus 5.6 and its presets, each name once, where the deployment allows it", async () => {
+    const catalog = await readCatalog(undefined, undefined, true);
+
+    expect(catalog.models.map(({ model }) => model)).toContain("claude-opus-5-6");
+    expect(catalog.presets.map(({ id }) => id)).toEqual([
+      "balanced",
+      "standard-opus-5-6",
+      "high-standard",
+      "balanced-anthropic-opus-5-6",
+      "standard-anthropic-opus-5-6",
+    ]);
+  });
+
   it("offers the served presets, each with a different model reviewing", async () => {
     const catalog = await readCatalog();
     const served = new Map(catalog.models.map((model) => [`${model.id}@${model.version}`, model]));
@@ -126,7 +141,7 @@ describe("hosted model catalog", () => {
     expect(catalog.defaultPresetId).toBe("balanced");
     expect(catalog.presets.map(({ id }) => id)).toContain(catalog.defaultPresetId);
     expect(hostedDefaultModelPair()).toEqual({
-      author: { company: "anthropic", model: "claude-sonnet-5-5" },
+      author: { company: "anthropic", model: "claude-sonnet-5-6" },
       critic: { company: "openai", model: "gpt-6.1-terra" },
     });
   });
