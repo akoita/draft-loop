@@ -60,8 +60,8 @@ Sales run in Stripe test mode. Live mode exists for the operator's own check
 and sells only to the organisations the deployment names.
 
 Plans limited to the economy tier (Beta, Individual and Job-search pass) run the
-Balanced pair, Claude Sonnet 5.5 with GPT-6.1 Terra. Claude Opus and GPT-6.1 Sol
-need the standard tier.
+Balanced pair, Claude Sonnet 5.6 with GPT-6.1 Terra. Claude Opus and GPT-6.2 Sol
+need the standard tier, and GPT-6.3 Astra the premium tier.
 
 A plan sets these entitlements:
 

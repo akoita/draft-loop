@@ -59,7 +59,7 @@ describe("Gemini 4 author profiles", () => {
     });
     expect(getModelProfilePreset("standard-google")).toMatchObject({
       author: { id: "standard-google-author", version: 1 },
-      critic: { id: "standard-openai-critic", version: 2 },
+      critic: { id: "standard-openai-critic", version: 3 },
     });
   });
 

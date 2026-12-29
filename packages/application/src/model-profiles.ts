@@ -402,8 +402,7 @@ export const defaultModelProfileRegistry = createModelProfileRegistry([
   createMistralAuthorProfile(mistral5FlashModelId),
   createMistralAuthorProfile(mistral5NanoModelId),
   // Claude Sonnet 5.6, Claude Opus 5.6 and GPT-6.2 Sol, each with the settings of the profile it
-  // could replace, so a comparison changes only the model. No preset uses them until one is
-  // measured; a person picks them in a custom pair.
+  // replaces in the presets, so only the model changes.
   {
     id: "economy-anthropic-author",
     version: 7,
@@ -469,6 +468,21 @@ export const defaultModelProfileRegistry = createModelProfileRegistry([
     roles: ["critic"],
     runtime: {
       effort: "low",
+      maxOutputTokens: 16384,
+      thinking: { mode: "provider-default" },
+    },
+    knownLimits: { maxOutputTokens: 128000, contextWindowTokens: 1050000 },
+  },
+  // GPT-6.3 Astra reviews the High standard preset (owner's choice, 2026-12-29).
+  {
+    id: "premium-openai-critic",
+    version: 2,
+    provider: "openai",
+    modelId: "gpt-6.3-astra",
+    tier: "premium",
+    roles: ["critic"],
+    runtime: {
+      effort: "medium",
       maxOutputTokens: 16384,
       thinking: { mode: "provider-default" },
     },

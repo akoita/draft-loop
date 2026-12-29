@@ -104,6 +104,10 @@ const effortMetadata: Readonly<Record<string, EffortMetadata>> = {
     levels: allLevels,
     source: openAIModelPage("gpt-6.2-sol"),
   },
+  "premium-openai-critic@2": {
+    levels: allLevels,
+    source: openAIModelPage("gpt-6.3-astra"),
+  },
 };
 
 /** The levels a run may use with this profile; always includes the profile's own level. */

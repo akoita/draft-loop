@@ -8,13 +8,13 @@ import {
 
 const catalog = [
   { company: "anthropic", model: "claude-haiku-5-5", tier: "economy" },
-  { company: "anthropic", model: "claude-sonnet-5-5", tier: "standard" },
+  { company: "anthropic", model: "claude-sonnet-5-6", tier: "standard" },
   { company: "openai", model: "gpt-6-luna", tier: "economy" },
   { company: "openai", model: "gpt-6.1-terra", tier: "standard" },
 ];
 
 const standardPair = {
-  author: { company: "anthropic", model: "claude-sonnet-5-5" },
+  author: { company: "anthropic", model: "claude-sonnet-5-6" },
   critic: { company: "openai", model: "gpt-6.1-terra" },
 };
 
@@ -62,7 +62,7 @@ describe("the presets offered when the pair is outside the plan (#2864)", () => 
 describe("the presets suggested over a testing-only pair (#4117)", () => {
   const models = [
     { company: "anthropic", model: "claude-haiku-5-5", tier: "economy", testingOnly: true },
-    { company: "anthropic", model: "claude-sonnet-5-5", tier: "economy", testingOnly: false },
+    { company: "anthropic", model: "claude-sonnet-5-6", tier: "economy", testingOnly: false },
     { company: "openai", model: "gpt-6-luna", tier: "economy", testingOnly: true },
     { company: "openai", model: "gpt-6.1-terra", tier: "economy", testingOnly: false },
   ];

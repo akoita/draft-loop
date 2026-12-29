@@ -13,7 +13,7 @@ const start: StartReviewAction = { type: "start" };
 
 /** Balanced: the writer's own level is high and the reviewer's is low. */
 const balanced: ModelProfileReferences = {
-  author: { id: "economy-anthropic-author", version: 6 },
+  author: { id: "economy-anthropic-author", version: 7 },
   critic: { id: "balanced-openai-critic", version: 1 },
 };
 const raised: ModelProfileReferences = {
@@ -29,7 +29,7 @@ function row(overrides: Partial<ApplicationRunRowView>): ApplicationRunRowView {
   return {
     runId: fixture.runId,
     startedAt: "2026-10-28T10:00:00.000Z",
-    authorModel: "claude-sonnet-5-5",
+    authorModel: "claude-sonnet-5-6",
     criticModel: "gpt-6.1-terra",
     round: 1,
     state: "awaiting-approval",

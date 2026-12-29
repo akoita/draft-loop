@@ -1,6 +1,7 @@
 import {
   type ChoosableModelProfileEffort,
   isChoosableModelProfileEffort,
+  isContentRetainedPreset,
   isTestingOnlyPreset,
   listModelProfileCatalog,
   listModelProfilePresets,
@@ -48,14 +49,16 @@ export const modelProfilePresets = listModelProfilePresets();
 
 /**
  * The presets a person may pick: the ones the host lists, or, until it answers, all but the
- * testing-only ones (#4117). A pair already saved keeps its name through `modelProfilePresets`.
+ * testing-only ones (#4117) and those whose provider keeps the content. A pair already saved keeps its name through `modelProfilePresets`.
  */
 export function offeredModelProfilePresets(
   support: ModelProfileSupportResult | undefined,
 ): readonly ModelProfilePreset[] {
   const listed = support?.presetIds;
   return modelProfilePresets.filter((preset) =>
-    listed === undefined ? !isTestingOnlyPreset(preset) : listed.includes(preset.id),
+    listed === undefined
+      ? !isTestingOnlyPreset(preset) && !isContentRetainedPreset(preset)
+      : listed.includes(preset.id),
   );
 }
 

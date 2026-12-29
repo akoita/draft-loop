@@ -15,7 +15,7 @@ import { renderToStaticMarkup } from "./shared.test-support.js";
 
 const standard = {
   author: { id: "standard-anthropic-author", version: 2 },
-  critic: { id: "standard-openai-critic", version: 2 },
+  critic: { id: "standard-openai-critic", version: 3 },
 };
 const economy = {
   author: { id: "economy-anthropic-author", version: 5 },

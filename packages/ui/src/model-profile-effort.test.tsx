@@ -13,7 +13,7 @@ import {
 import { modelProfileSupport } from "./model-profile-support.test-support.js";
 
 const balanced: ModelProfileReferences = {
-  author: { id: "economy-anthropic-author", version: 6 },
+  author: { id: "economy-anthropic-author", version: 7 },
   critic: { id: "balanced-openai-critic", version: 1 },
 };
 const writerHigh: ModelProfileReferences = {

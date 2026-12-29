@@ -35,7 +35,7 @@ import { readScreeningShadowConfig, screeningShadowFrom } from "./screening-shad
 import { readServiceNoticeSecret, secretServiceNotice } from "./service-notice.js";
 import { readSupportSettings } from "./support-config.js";
 import { readSupportLimitsSecret, secretSupportLimits } from "./support-limits.js";
-import { readTestingModels } from "./testing-models-config.js";
+import { readApiRetainedModels, readTestingModels } from "./testing-models-config.js";
 import { createWaitlistAccessMailer } from "./waitlist-access-mail.js";
 import { createWaitlistConfirmMailer } from "./waitlist-confirm-mail.js";
 import { cloudRunJobWake, noWake } from "./worker-wake.js";
@@ -46,6 +46,7 @@ const supportLimitsSecret = readSupportLimitsSecret(process.env);
 const briefExtractionsPerDay = readBriefExtractionsPerDay(process.env);
 const localModels = readLocalModels(process.env);
 const testingModels = readTestingModels(process.env);
+const retainedModels = readApiRetainedModels(process.env);
 const betaAccountCap = readBetaAccountCap(process.env);
 // Beta invites and waitlist confirmations are emailed where the deployment sets a sender; a
 // partial setting stops here.
@@ -237,6 +238,7 @@ const app = await buildApi({
   ...(config.speechModelRoot === undefined ? {} : { speechModelRoot: config.speechModelRoot }),
   ...(localModels.length === 0 ? {} : { localModels }),
   testingModels,
+  retainedModels,
   ...(liveSpeech === undefined ? {} : { liveSpeech, liveMinutesPerDay }),
   ...(payments === undefined
     ? {}

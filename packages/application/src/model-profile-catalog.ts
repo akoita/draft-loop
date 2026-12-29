@@ -1,3 +1,4 @@
+import { isContentRetainedModel } from "@draft-loop/domain/content-retained-models";
 import type { ModelProfile } from "@draft-loop/domain/model-profile";
 import { allowedModelProfileEfforts, modelProfileEffortSource } from "./model-profile-efforts.js";
 import { defaultModelProfileRegistry } from "./model-profiles.js";
@@ -38,8 +39,12 @@ export type ModelProfilePresetId =
   | "economy"
   | "balanced"
   | "standard"
+  | "standard-opus-5-6"
+  | "high-standard"
   | "balanced-anthropic"
+  | "balanced-anthropic-opus-5-6"
   | "standard-anthropic"
+  | "standard-anthropic-opus-5-6"
   | "balanced-google"
   | "standard-google"
   | "development-glm"
@@ -53,6 +58,8 @@ export interface ModelProfilePreset {
   readonly tier: ModelProfile["tier"];
   readonly author: { readonly id: string; readonly version: number };
   readonly critic: { readonly id: string; readonly version: number };
+  /** The preset this one stands in for, under the same name, where its models are offered. */
+  readonly replaces?: ModelProfilePresetId;
 }
 
 export type ModelProfileCatalogErrorCode = "missing-metadata" | "unknown-preset";
@@ -321,6 +328,17 @@ const catalogMetadata: Readonly<Record<string, CatalogMetadata>> = {
     maxInputTokens: 272000,
     reviewedAt: "2026-12-29",
   },
+  "premium-openai-critic@2": {
+    sources: [openAIModelPage("gpt-6.3-astra")],
+    apiPricing: {
+      inputUsdPerMillion: 8,
+      outputUsdPerMillion: 40,
+      cacheReadUsdPerMillion: 0.4,
+      cacheWriteUsdPerMillion: 10,
+    },
+    maxInputTokens: 272000,
+    reviewedAt: "2026-12-29",
+  },
   "dev-deepinfra-glm-author@1": {
     sources: [deepInfraGlmModelApi, deepInfraGlmOverview],
     apiPricing: { inputUsdPerMillion: 0.15, outputUsdPerMillion: 0.5 },
@@ -395,7 +413,7 @@ const presetDefinitions: readonly ModelProfilePreset[] = [
     id: "balanced",
     label: "Balanced — unvalidated",
     tier: "standard",
-    author: { id: "economy-anthropic-author", version: 6 },
+    author: { id: "economy-anthropic-author", version: 7 },
     critic: { id: "balanced-openai-critic", version: 1 },
   },
   {
@@ -403,14 +421,31 @@ const presetDefinitions: readonly ModelProfilePreset[] = [
     label: "Standard — unvalidated",
     tier: "standard",
     author: { id: "standard-anthropic-author", version: 2 },
-    critic: { id: "standard-openai-critic", version: 2 },
+    critic: { id: "standard-openai-critic", version: 3 },
+  },
+  // Claude Opus 5.6 keeps content for 30 days, so its presets are offered only where the deployment
+  // allows that; elsewhere the preset each replaces stays, with Claude Opus 5.5.
+  {
+    id: "standard-opus-5-6",
+    label: "Standard — unvalidated",
+    tier: "standard",
+    author: { id: "standard-anthropic-author", version: 3 },
+    critic: { id: "standard-openai-critic", version: 3 },
+    replaces: "standard",
+  },
+  {
+    id: "high-standard",
+    label: "High standard — unvalidated",
+    tier: "premium",
+    author: { id: "standard-anthropic-author", version: 3 },
+    critic: { id: "premium-openai-critic", version: 2 },
   },
   // Anthropic only, for when no OpenAI budget is available: a different Claude model reviews.
   {
     id: "balanced-anthropic",
     label: "Balanced, Anthropic only — unvalidated",
     tier: "standard",
-    author: { id: "economy-anthropic-author", version: 6 },
+    author: { id: "economy-anthropic-author", version: 7 },
     critic: { id: "standard-anthropic-critic", version: 1 },
   },
   {
@@ -418,7 +453,23 @@ const presetDefinitions: readonly ModelProfilePreset[] = [
     label: "Standard, Anthropic only — unvalidated",
     tier: "standard",
     author: { id: "standard-anthropic-author", version: 2 },
-    critic: { id: "balanced-anthropic-critic", version: 1 },
+    critic: { id: "balanced-anthropic-critic", version: 2 },
+  },
+  {
+    id: "balanced-anthropic-opus-5-6",
+    label: "Balanced, Anthropic only — unvalidated",
+    tier: "standard",
+    author: { id: "economy-anthropic-author", version: 7 },
+    critic: { id: "standard-anthropic-critic", version: 2 },
+    replaces: "balanced-anthropic",
+  },
+  {
+    id: "standard-anthropic-opus-5-6",
+    label: "Standard, Anthropic only — unvalidated",
+    tier: "standard",
+    author: { id: "standard-anthropic-author", version: 3 },
+    critic: { id: "balanced-anthropic-critic", version: 2 },
+    replaces: "standard-anthropic",
   },
   {
     id: "balanced-google",
@@ -432,7 +483,7 @@ const presetDefinitions: readonly ModelProfilePreset[] = [
     label: "Standard, Google writer — unvalidated",
     tier: "standard",
     author: { id: "standard-google-author", version: 1 },
-    critic: { id: "standard-openai-critic", version: 2 },
+    critic: { id: "standard-openai-critic", version: 3 },
   },
   {
     id: "development-glm",
@@ -473,6 +524,7 @@ function detachedPreset(preset: ModelProfilePreset): ModelProfilePreset {
     tier: preset.tier,
     author: { ...preset.author },
     critic: { ...preset.critic },
+    ...(preset.replaces === undefined ? {} : { replaces: preset.replaces }),
   };
 }
 
@@ -491,14 +543,50 @@ export function isTestingOnlyPreset({
   );
 }
 
+/** Whether a preset sends material to a model whose provider keeps it. */
+export function isContentRetainedPreset({
+  author,
+  critic,
+}: Pick<ModelProfilePreset, "author" | "critic">): boolean {
+  return (
+    isContentRetainedModel(
+      defaultModelProfileRegistry.resolve(author.id, author.version, "author").modelId,
+    ) ||
+    isContentRetainedModel(
+      defaultModelProfileRegistry.resolve(critic.id, critic.version, "critic").modelId,
+    )
+  );
+}
+
+/**
+ * The pairs presets held before their models were replaced on 2026-12-29. No screen offers them,
+ * but a workspace that keeps only its model ids still finds its profiles here.
+ */
+export const formerPresetPairs: readonly Pick<ModelProfilePreset, "author" | "critic">[] = [
+  {
+    author: { id: "economy-anthropic-author", version: 6 },
+    critic: { id: "balanced-openai-critic", version: 1 },
+  },
+  {
+    author: { id: "standard-anthropic-author", version: 2 },
+    critic: { id: "standard-openai-critic", version: 2 },
+  },
+  {
+    author: { id: "economy-anthropic-author", version: 6 },
+    critic: { id: "standard-anthropic-critic", version: 1 },
+  },
+  {
+    author: { id: "standard-anthropic-author", version: 2 },
+    critic: { id: "balanced-anthropic-critic", version: 1 },
+  },
+];
+
 /** Profiles a person can pick for a custom pair although no preset uses them. */
 const customOnlyReferences = [
   { id: "standard-google-argon-author", version: 1, role: "author" as const },
-  { id: "economy-anthropic-author", version: 7, role: "author" as const },
-  { id: "standard-anthropic-author", version: 3, role: "author" as const },
-  { id: "balanced-anthropic-critic", version: 2, role: "critic" as const },
-  { id: "standard-anthropic-critic", version: 2, role: "critic" as const },
-  { id: "standard-openai-critic", version: 3, role: "critic" as const },
+  { id: "economy-anthropic-author", version: 6, role: "author" as const },
+  { id: "balanced-anthropic-critic", version: 1, role: "critic" as const },
+  { id: "standard-openai-critic", version: 2, role: "critic" as const },
 ];
 
 export function listModelProfileCatalog(): ModelProfileCatalogEntry[] {

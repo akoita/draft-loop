@@ -43,7 +43,7 @@ describe("readModelRoutes", () => {
   it("reads the direct routes with Docker's secrets mount and OpenAI's global endpoint", () => {
     expect(readModelRoutes({ DRAFT_LOOP_MODEL_ROUTES: "direct" })).toEqual({
       kind: "direct",
-      direct: { secretsDirectory: "/run/secrets", openAiEndpoint: "global" },
+      direct: { secretsDirectory: "/run/secrets", openAiEndpoint: "global", retainedModels: false },
     });
     expect(
       readModelRoutes({
@@ -51,7 +51,10 @@ describe("readModelRoutes", () => {
         DRAFT_LOOP_SECRETS_DIR: "/srv/keys",
         DRAFT_LOOP_OPENAI_ENDPOINT: "eu",
       }),
-    ).toEqual({ kind: "direct", direct: { secretsDirectory: "/srv/keys", openAiEndpoint: "eu" } });
+    ).toEqual({
+      kind: "direct",
+      direct: { secretsDirectory: "/srv/keys", openAiEndpoint: "eu", retainedModels: false },
+    });
   });
 
   it.each([

@@ -16,6 +16,7 @@ const modelNames = (): Readonly<Record<string, string>> => ({
   "gpt-6.2-sol": t`GPT-6.2 Sol`,
   "gpt-6.1-terra": t`GPT-6.1 Terra`,
   "gpt-6-astra": t`GPT-6 Astra`,
+  "gpt-6.3-astra": t`GPT-6.3 Astra`,
   "gpt-5.6-luna": t`GPT-5.6 Luna`,
   "zai-org/GLM-5.3-Flash": t`GLM-5.3 Flash`,
   "gemini-3.7-flash": t`Gemini 3.7 Flash`,

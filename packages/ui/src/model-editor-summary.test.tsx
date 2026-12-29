@@ -16,7 +16,7 @@ function presetReferences(id: string): ModelProfileReferences {
 const standard = presetReferences("standard");
 const economy = presetReferences("economy");
 const author = { company: "anthropic", model: "claude-opus-5-5" };
-const critic = { company: "openai", model: "gpt-6.1-sol" };
+const critic = { company: "openai", model: "gpt-6.2-sol" };
 
 function support(supported: boolean): ModelProfileSupportResult {
   const result = modelProfileSupport("workspace-1", {
@@ -40,7 +40,7 @@ describe("model editor summary", () => {
     const html = render(standard);
 
     expect(html).toContain(
-      '<p class="model-editor-summary-line">Now: Standard — Claude Opus 5.5 writes · GPT-6.1 Sol reviews</p>',
+      '<p class="model-editor-summary-line">Now: Standard — Claude Opus 5.5 writes · GPT-6.2 Sol reviews</p>',
     );
     expect(html).not.toContain("Current configured model pair");
     expect(html).not.toContain("Applied next-run profiles");
@@ -53,7 +53,7 @@ describe("model editor summary", () => {
     expect(html).not.toContain("<details open");
     expect(details).toContain("<summary>Details</summary>");
     expect(details).toContain("anthropic/claude-opus-5-5");
-    expect(details).toContain("openai/gpt-6.1-sol");
+    expect(details).toContain("openai/gpt-6.2-sol");
     expect(details).toContain(`${economy.author.id}@${economy.author.version}`);
     expect(details).toContain(`${economy.critic.id}@${economy.critic.version}`);
     expect(details).toContain("effort low; output 64000 tokens; thinking provider-default");
@@ -74,18 +74,18 @@ describe("model editor summary", () => {
   it("names a pair that matches no preset as a custom pair", () => {
     const mixed: ModelProfileReferences = {
       author: economy.author,
-      critic: { id: "standard-openai-critic", version: 2 },
+      critic: { id: "standard-openai-critic", version: 3 },
     };
 
     expect(modelEditorSummaryText({ author, critic, applied: mixed })).toBe(
-      "Now: Custom pair — Claude Haiku 5.5 writes · GPT-6.1 Sol reviews",
+      "Now: Custom pair — Claude Haiku 5.5 writes · GPT-6.2 Sol reviews",
     );
   });
 
   it("names the workspace models alone while no profile pair is applied", () => {
     const html = render(null);
 
-    expect(html).toContain("Now: Claude Opus 5.5 writes · GPT-6.1 Sol reviews");
+    expect(html).toContain("Now: Claude Opus 5.5 writes · GPT-6.2 Sol reviews");
     expect(html).toContain("anthropic/claude-opus-5-5");
     expect(html).not.toContain("model-profile-picker-details");
   });

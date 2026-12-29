@@ -131,6 +131,7 @@ services:
       DRAFT_LOOP_LOCAL_MODELS: ${DRAFT_LOOP_LOCAL_MODELS:-}
       # `on` offers the Economy preset, whose models are for testing only.
       DRAFT_LOOP_TESTING_MODELS: ${DRAFT_LOOP_TESTING_MODELS:-off}
+      DRAFT_LOOP_RETAINED_MODELS: ${DRAFT_LOOP_RETAINED_MODELS:-off}
       # `google` turns on the live voice interview, with keys/google_speech_api_key (a service
       # account key) and the Google Cloud project it bills to.
       DRAFT_LOOP_LIVE_SPEECH: ${DRAFT_LOOP_LIVE_SPEECH:-off}
@@ -181,6 +182,7 @@ services:
       # Owner-mode runs carry no consent record, as on the development stack.
       DRAFT_LOOP_REQUIRE_CONSENT: "false"
       DRAFT_LOOP_OPENAI_ENDPOINT: ${DRAFT_LOOP_OPENAI_ENDPOINT:-global}
+      DRAFT_LOOP_RETAINED_MODELS: ${DRAFT_LOOP_RETAINED_MODELS:-off}
       # Where the declared local models answer, such as Ollama at http://host.docker.internal:11434/v1.
       DRAFT_LOOP_LOCAL_MODEL_ENDPOINT: ${DRAFT_LOOP_LOCAL_MODEL_ENDPOINT:-}
       # The research brief's web search: `claude` with keys/anthropic_api_key, `linkup` with
