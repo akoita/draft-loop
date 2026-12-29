@@ -236,6 +236,34 @@ describe("incremental canonical profile derivation", () => {
     expect(calls.flat().sort()).toEqual(["Analyst|SQL", "Engineer|TypeScript"]);
   });
 
+  it("does not read a file whose facts were saved without an extraction", async () => {
+    await importSource("a", "Engineer|TypeScript");
+    const first = await derive();
+    // A repository's facts, or a suggestion the person accepted: the file joins the selection with
+    // its facts, and the version records no evidence kind for it.
+    await importSource("facts", "Maintainer|Rust");
+    const selection = await knowledge.createKnowledgeSelectionSnapshot({
+      selections: [{ storeRoot, knowledgeBaseId }],
+    });
+    const persistence = createCanonicalCandidateProfilePersistenceService(storage);
+    await persistence.editLatestCanonicalCandidateProfile({
+      workspaceId: workspace.id,
+      profileId: "profile-1",
+      expectedVersion: first.profile.version,
+      updatedAt: createdAt,
+      patch: { facts: first.profile.facts },
+      selection,
+    });
+
+    await importSource("b", "Analyst|SQL");
+    calls = [];
+    const next = await derive();
+
+    expect(calls).toEqual([["Analyst|SQL"]]);
+    expect(next).toMatchObject({ reusedSourceCount: 2, extractedSourceCount: 1 });
+    for (const fact of first.profile.facts) expect(next.profile.facts).toContainEqual(fact);
+  });
+
   it("forces every source through extraction on request", async () => {
     await importSource("a", "Engineer|TypeScript");
     await importSource("b", "Analyst|SQL");

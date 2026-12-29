@@ -70,7 +70,9 @@ export function recordedCanonicalProfileEvidenceKinds(
 
 /**
  * Whether a material was extracted under a different kind than it has now. A version recorded
- * without kinds cannot vouch for any material that has one.
+ * without kinds cannot vouch for any material that has one. A version that records kinds but none
+ * for this material took it in with the facts a person accepted or a repository gave (#4060,
+ * #4201): no extraction read it, so there is no kind to differ from and its facts stand.
  */
 export function evidenceKindChangedSince(
   previous: readonly CanonicalCandidateProfileSourceEvidenceKind[] | undefined,
@@ -81,7 +83,10 @@ export function evidenceKindChangedSince(
       entry.kind,
     ]),
   );
-  return (material) =>
-    material.evidenceKind !== undefined &&
-    recorded.get(referenceKey(material.reference)) !== material.evidenceKind;
+  return (material) => {
+    if (material.evidenceKind === undefined) return false;
+    if (previous === undefined) return true;
+    const kind = recorded.get(referenceKey(material.reference));
+    return kind !== undefined && kind !== material.evidenceKind;
+  };
 }

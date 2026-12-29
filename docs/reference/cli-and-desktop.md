@@ -899,7 +899,9 @@ when all of these hold:
   cites it, and its knowledge base was filtered the same way. That means the
   same sensitivity rules version, checksum and excluded tiers.
 - **Same kind.** The source's [evidence kind](#source-evidence-kind) is
-  unchanged. Changing the kind extracts it again under the new guidance.
+  unchanged. Changing the kind extracts it again under the new guidance. A file
+  that brought its own facts, such as a repository's, has no recorded kind and
+  is not read again.
 
 A fact is kept only when every source it cites is unchanged. When nothing
 changed, derivation calls no provider and still saves a new version. The result
