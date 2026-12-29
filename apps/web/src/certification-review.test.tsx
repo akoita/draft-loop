@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { forgetDrafts, keepDrafts, keptDrafts } from "./certification-drafts.js";
 import { CertificationForm, CertificationReview } from "./certification-review.js";
 import {
   type CertificationDraft,
@@ -8,6 +9,7 @@ import {
   emptyDraft,
   entryOf,
   fileRole,
+  joinedDrafts,
   pathHints,
   reviewOf,
   sharedWords,
@@ -111,6 +113,53 @@ describe("certificates from a folder (#4359)", () => {
     expect(html).toContain("Already in your list");
     // Only a ticked one has fields, so the others cannot block the button.
     expect(html.match(/type="url"/gu)).toHaveLength(1);
+  });
+
+  it("keeps the corrections of a waiting list when more files are read (#4394)", () => {
+    const read = (path: string) => draftFrom(path, undefined, []);
+    const waiting = [{ ...read("Harbour School/Knots.pdf"), name: "Knots, level 2" }];
+    const found = [read("Harbour School/Knots.pdf"), read("Harbour School/Tides.pdf")];
+    expect(joinedDrafts(waiting, found, []).map(({ name }) => name)).toEqual([
+      "Knots, level 2",
+      "Tides",
+    ]);
+    expect(joinedDrafts(waiting, [], [])).toEqual(waiting);
+  });
+
+  it("keeps the list in the browser until it is added, cancelled or signed out of (#4394)", () => {
+    const held = new Map<string, string>();
+    const storage = () =>
+      ({
+        get length() {
+          return held.size;
+        },
+        key: (index: number) => [...held.keys()][index] ?? null,
+        getItem: (key: string) => held.get(key) ?? null,
+        setItem: (key: string, value: string) => void held.set(key, value),
+        removeItem: (key: string) => void held.delete(key),
+      }) as unknown as Storage;
+    const day = 24 * 60 * 60 * 1000;
+    const drafts = [{ ...emptyDraft, name: "Knots" }];
+    keepDrafts("ada/search", drafts, 0, storage);
+    expect(keptDrafts("ada/search", day, storage)).toEqual(drafts);
+    expect(keptDrafts("bo/search", day, storage)).toEqual([]);
+    expect(keptDrafts("ada/search", 31 * day, storage)).toEqual([]);
+    keepDrafts("ada/search", [], 0, storage);
+    expect(held.size).toBe(0);
+
+    held.set("draft-loop.has-account", "1");
+    keepDrafts("ada/search", drafts, 0, storage);
+    keepDrafts("ada/other", drafts, 0, storage);
+    forgetDrafts(storage);
+    expect([...held.keys()]).toEqual(["draft-loop.has-account"]);
+
+    held.set("draft-loop.certification-drafts.ada/search", "not JSON");
+    expect(keptDrafts("ada/search", 0, storage)).toEqual([]);
+    const refused = () => {
+      throw new Error("refused");
+    };
+    expect(keptDrafts("ada/search", 0, refused)).toEqual([]);
+    expect(() => keepDrafts("ada/search", drafts, 0, refused)).not.toThrow();
   });
 
   it("leaves out files that cannot be certificates", () => {

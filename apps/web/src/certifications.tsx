@@ -1,16 +1,17 @@
 import type { ApiClient } from "@draft-loop/client-core/api-client";
 import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { keepDrafts, keptDrafts } from "./certification-drafts.js";
 import { CertificationForm, CertificationReview } from "./certification-review.js";
 import {
   type CertificationDraft,
   draftFrom,
   entryOf,
   fileRole,
+  joinedDrafts,
   maximumFileBytes,
   maximumFolderFiles,
   pathOf,
-  reviewOf,
   sharedWords,
 } from "./certification-review-model.js";
 import {
@@ -44,6 +45,8 @@ export interface CertificationsPanelProps {
   readonly progress?: { readonly done: number; readonly of: number } | undefined;
   /** What the last files seem to be, until the person adds them or cancels. */
   readonly drafts?: readonly CertificationDraft[];
+  /** The list was found on an earlier visit. */
+  readonly restored?: boolean;
   readonly onImport: (files: readonly File[], folder: boolean) => void;
   readonly onDrafts?: (drafts: readonly CertificationDraft[]) => void;
   readonly onAddDrafts?: () => void;
@@ -107,6 +110,7 @@ export function CertificationsPanel({
   problems,
   progress,
   drafts = [],
+  restored = false,
   onImport,
   onDrafts = () => undefined,
   onAddDrafts = () => undefined,
@@ -139,6 +143,27 @@ export function CertificationsPanel({
       <p>
         {t`Add your certificates and badges, or the certifications list from your LinkedIn data. Redakloop adds each certification to your profile with its dates and source.`}
       </p>
+      <div aria-live="polite" className="certification-result">
+        {busy ? <p>{total === 0 ? t`Working…` : t`Reading file ${done} of ${total}…`}</p> : null}
+        {result === undefined || busy ? null : <p>{result}</p>}
+      </div>
+      {problems.length === 0 ? null : (
+        <div className="problem certification-result" role="alert">
+          {problems.map((problem) => (
+            <p key={problem}>{problem}</p>
+          ))}
+        </div>
+      )}
+      {drafts.length === 0 ? null : (
+        <CertificationReview
+          drafts={drafts}
+          restored={restored}
+          busy={busy}
+          onChange={onDrafts}
+          onAdd={onAddDrafts}
+          onCancel={() => onDrafts([])}
+        />
+      )}
       <div className="certification-import">
         <label htmlFor={`${id}-folder`}>{t`A folder, with its subfolders`}</label>
         {chooser(true)}
@@ -155,27 +180,9 @@ export function CertificationsPanel({
         </p>
       </details>
       <CertificationForm busy={busy} onAdd={onAddOne} />
-      <div aria-live="polite" className="certification-result">
-        {busy ? <p>{total === 0 ? t`Working…` : t`Reading file ${done} of ${total}…`}</p> : null}
-        {result === undefined || busy ? null : <p>{result}</p>}
-      </div>
-      {problems.length === 0 ? null : (
-        <div className="problem certification-result" role="alert">
-          {problems.map((problem) => (
-            <p key={problem}>{problem}</p>
-          ))}
-        </div>
-      )}
-      {drafts.length === 0 ? null : (
-        <CertificationReview
-          drafts={drafts}
-          busy={busy}
-          onChange={onDrafts}
-          onAdd={onAddDrafts}
-          onCancel={() => onDrafts([])}
-        />
-      )}
-      {certifications.length === 0 ? null : (
+      {certifications.length === 0 ? (
+        <p className="muted">{t`No certification has been added yet.`}</p>
+      ) : (
         <ul className="repository-list">
           {certifications.map((entry) => (
             <CertificationRow key={entry.id} entry={entry} busy={busy} onInclude={onInclude} />
@@ -203,7 +210,40 @@ export function CertificationsSection({ client, revision, onChanged }: Certifica
   const [problems, setProblems] = useState<readonly string[]>([]);
   const [progress, setProgress] = useState<CertificationsPanelProps["progress"]>(undefined);
   const [drafts, setDrafts] = useState<readonly CertificationDraft[]>([]);
+  const [restored, setRestored] = useState(false);
   const latest = useRef<CareerCertifications | undefined>(undefined);
+  const latestDrafts = useRef<readonly CertificationDraft[]>([]);
+  /** Whose list this browser keeps; unknown until the account is read. */
+  const owner = useRef<string | undefined>(undefined);
+
+  /** Kept at once, so a reload or another page loses nothing. */
+  const changeDrafts = useCallback((next: readonly CertificationDraft[]) => {
+    latestDrafts.current = next;
+    setDrafts(next);
+    if (next.length === 0) setRestored(false);
+    if (owner.current !== undefined) keepDrafts(owner.current, next);
+  }, []);
+
+  useEffect(() => {
+    let current = true;
+    client.call("GET /v1/me", {}).then(
+      (me) => {
+        if (!current) return;
+        owner.current = `${me.kind === "member" ? me.memberId : me.kind}/${workspaceId}`;
+        const kept = keptDrafts(owner.current);
+        const found = latestDrafts.current;
+        if (kept.length > 0) setRestored(true);
+        if (kept.length > 0 || found.length > 0) {
+          changeDrafts(joinedDrafts(kept, found, latest.current?.certifications ?? []));
+        }
+      },
+      // Without the account the list lasts as long as the page.
+      () => undefined,
+    );
+    return () => {
+      current = false;
+    };
+  }, [client, workspaceId, changeDrafts]);
 
   const take = useCallback((next: CareerCertifications) => {
     latest.current = next;
@@ -257,7 +297,6 @@ export function CertificationsSection({ client, revision, onChanged }: Certifica
       let counts = noCounts;
       let imports = 0;
       let leftOut = files.length - usable.length;
-      setDrafts([]);
       for (const [index, file] of read.entries()) {
         setProgress({ done: index + 1, of: read.length });
         const path = pathOf(file);
@@ -306,7 +345,7 @@ export function CertificationsSection({ client, revision, onChanged }: Certifica
         }
       }
       setProgress(undefined);
-      setDrafts(reviewOf(found, latest.current?.certifications ?? []));
+      changeDrafts(joinedDrafts(latestDrafts.current, found, latest.current?.certifications ?? []));
       const tooMany = usable.length - read.length;
       setResult(
         [
@@ -369,11 +408,12 @@ export function CertificationsSection({ client, revision, onChanged }: Certifica
       problems={problems}
       progress={progress}
       drafts={drafts}
+      restored={restored}
       onImport={(files, folder) => void importFiles(files, folder)}
-      onDrafts={setDrafts}
+      onDrafts={changeDrafts}
       onAddDrafts={() =>
         void addDrafts(drafts.filter(({ chosen }) => chosen)).then((added) => {
-          if (added) setDrafts([]);
+          if (added) changeDrafts([]);
         })
       }
       onAddOne={(draft) => addDrafts([draft])}

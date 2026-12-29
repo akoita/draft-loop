@@ -90,6 +90,11 @@ ticked ones together.
 - **Copies share one line,** the most complete one.
 - **Some start unticked:** a picture, an unreadable PDF, a likely copy, and a
   name the list already holds.
+- **The list waits in the browser.** It keeps its corrections across a reload or
+  another page, for 30 days, until the person adds it, cancels or signs out. It
+  holds the details shown, never the files.
+- **Reading more files** adds to a list that waits; a file read again keeps its
+  corrections.
 - **Other files are counted,** not reported one by one. A file the browser cannot
   open, such as one kept only in the cloud, is named.
 

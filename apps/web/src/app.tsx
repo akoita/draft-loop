@@ -9,6 +9,7 @@ import { ScreenLanguageMenu } from "@draft-loop/ui/screen-language";
 import { HeaderThemeToggle } from "@draft-loop/ui/theme";
 import { t } from "@lingui/core/macro";
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { forgetDrafts } from "./certification-drafts.js";
 import { useDisplayPreference } from "./display-preference.js";
 import { type ServerRelease, WebHelpMenu } from "./help-menu.js";
 import { browserEvery, onBrowserFocus } from "./new-release.js";
@@ -87,6 +88,7 @@ export function App({ tokens, createClient }: AppProps) {
     <Shell
       client={client}
       onSignOut={() => {
+        forgetDrafts();
         tokens.clear();
         setToken(null);
       }}
