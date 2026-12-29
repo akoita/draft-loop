@@ -80,8 +80,22 @@ export function usePageSections(): readonly PageSectionLink[] {
   return links.length < 2 ? [] : links;
 }
 
+/** Lists a part of the page among its sections while the calling component is on screen. */
+export function usePageSectionLink({ id, title, count }: PageSectionLink): void {
+  const { put, drop } = useContext(PageSectionsContext);
+  useEffect(() => put({ id, title, count }), [put, id, title, count]);
+  useEffect(() => () => drop(id), [drop, id]);
+}
+
+/** Lists a `<details id>` that a list draws, where the hook has no component of its own. */
+export function PageSectionEntry(link: PageSectionLink) {
+  usePageSectionLink(link);
+  return null;
+}
+
 /** Unfolds a section the way the browser's own find-in-page does. */
 export function unfoldPageSection(section: Element | null): void {
+  if (section instanceof HTMLDetailsElement) section.open = true;
   section?.querySelector(":scope > .page-section-body")?.dispatchEvent(new Event("beforematch"));
 }
 
@@ -94,7 +108,7 @@ export function showPageSection(id: string): boolean {
   requestAnimationFrame(() => {
     section.scrollIntoView({ block: "start" });
     section
-      .querySelector<HTMLElement>(":scope > .page-section-title button")
+      .querySelector<HTMLElement>(":scope > .page-section-title button, :scope > summary")
       ?.focus({ preventScroll: true });
   });
   return true;
@@ -128,12 +142,10 @@ export function PageSection({
 }) {
   const ids = useId();
   const [open, setOpen] = useRememberedFold(id);
-  const { put, drop } = useContext(PageSectionsContext);
+  usePageSectionLink({ id, title, count });
   const section = useRef<HTMLElement>(null);
   useImperativeHandle(ref, () => section.current as HTMLElement);
   const body = useRef<HTMLDivElement>(null);
-  useEffect(() => put({ id, title, count }), [put, id, title, count]);
-  useEffect(() => () => drop(id), [drop, id]);
   // React writes `hidden` as a plain boolean; this value keeps folded text findable.
   useLayoutEffect(() => {
     if (!open) body.current?.setAttribute("hidden", "until-found");

@@ -194,8 +194,8 @@ export function AppSideMenu({
   const branches: Readonly<
     Partial<Record<AppMenuPage, { readonly listLabel: string; readonly children: ReactNode }>>
   > = {
-    ...(current === "evidence" && sections.length > 0
-      ? { evidence: { listLabel: t`Sections of this page`, children: sectionLinks(sections) } }
+    ...((current === "evidence" || current === "profile") && sections.length > 0
+      ? { [current]: { listLabel: t`Sections of this page`, children: sectionLinks(sections) } }
       : {}),
     ...(applications.shown.length > 0 && onOpenApplication !== undefined
       ? { applications: { listLabel: t`Recent applications`, children: applicationLinks } }

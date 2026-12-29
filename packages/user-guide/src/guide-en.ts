@@ -10,7 +10,7 @@ export const englishHelpGuide: HelpGuide = {
       paragraphs: [
         "In the menu, open Career evidence. Drop a CV or other documents on the page, paste text, or start a conversation and tell your story if you have no CV.",
         "Redakloop reads what you add and lists the facts it found. Then open Career profile, answer what is under To check, edit any fact that is wrong and choose Finish review. Your CVs use only the facts you keep.",
-        "When the page gets long, press a section's name to fold it, or use the links under Career evidence in the menu to go straight to one.",
+        "When the page gets long, press a section's name to fold it, or use the links in the menu, under Career evidence or Career profile, to go straight to one.",
       ],
       keywords: [
         "CV",

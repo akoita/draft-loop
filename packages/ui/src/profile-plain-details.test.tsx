@@ -116,8 +116,10 @@ describe("the plain Career profile list", () => {
 
   it("folds the groups of a large profile", () => {
     const many = Array.from({ length: 41 }, (_, index) => ({ ...statement, id: `fact-${index}` }));
-    expect(render({ draftFacts: many })).toContain('<details class="fact-group"><summary>');
-    expect(render()).toContain('<details class="fact-group" open="">');
+    expect(render({ draftFacts: many })).toMatch(
+      /<details class="fact-group" id="[^"]+"><summary>/u,
+    );
+    expect(render()).toMatch(/<details class="fact-group" id="[^"]+" open="">/u);
   });
 
   it("says only why a failed generation has nothing to review", () => {

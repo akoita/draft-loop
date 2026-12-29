@@ -15,6 +15,7 @@ import type {
   CanonicalCandidateProfileIssueResult,
   CanonicalCandidateProfileRecordResult,
 } from "./bridge.js";
+import { PageSectionEntry } from "./page-sections.js";
 import { describeReferencedFact, safeCanonicalCandidateProfileText } from "./profile-fact-text.js";
 import {
   FactUsageSelect,
@@ -321,6 +322,7 @@ export function PlainProfileDetails({
               <details
                 className="fact-group"
                 key={group.category}
+                id={`profile-${group.category}`}
                 open={group.open}
                 onToggle={(event) => {
                   const next = event.currentTarget.open;
@@ -331,6 +333,11 @@ export function PlainProfileDetails({
                   );
                 }}
               >
+                <PageSectionEntry
+                  id={`profile-${group.category}`}
+                  title={profileCategoryHeading(group.category)}
+                  count={group.facts.length}
+                />
                 <summary>
                   <h3>{profileCategoryHeading(group.category)}</h3>
                   <span className="plain-profile-count">{group.facts.length}</span>

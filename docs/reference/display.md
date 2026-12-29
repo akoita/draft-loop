@@ -134,8 +134,9 @@ One menu opens every page. It is a column at the left of the window, a column
 of icons on a small window or beside an open application, and a bar at the
 bottom of a phone.
 
-In the wide column, two entries hold a short list. **Career evidence** lists the
-sections of its page while you are on it. **Applications** lists the five you
+In the wide column, some entries hold a short list. **Career evidence** and
+**Career profile** list the sections of their page while you are on it.
+**Applications** lists the five you
 worked on last and the one that is open, and **All … applications** opens the
 full page when there are more. The arrow beside an entry folds its list, and this
 browser remembers it.

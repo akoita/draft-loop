@@ -116,8 +116,13 @@ and roles with nothing listed yet, then those where a stated achievement is not
 listed, then the long lists again while the list is under half full. What is listed stays, and what it finds is added, up
 to 1,000 accomplishments. Each accomplishment can be
 corrected in your own words, marked wrong (it is then never used), or limited
-to interviews or never; each save keeps the earlier version. A list of eight or
-more has a search box that filters it by word, project or employer.
+to interviews or never; each save keeps the earlier version.
+
+The section folds from its name, like the facts above it, and this device
+remembers it. A list of eight or more also starts with every role folded beside
+its count, and each accomplishment as one line that opens to its evidence and
+buttons. Its search box filters by word, project or employer and opens the roles
+that hold a match.
 
 The list shows each accomplishment once. An entry that says the same as a
 fuller one of the same role or project is folded, as a review leaves it out;

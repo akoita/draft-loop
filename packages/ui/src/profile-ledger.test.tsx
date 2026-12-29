@@ -167,6 +167,35 @@ describe("the accomplishment ledger on the career profile", () => {
     expect(render({ view: long })).toContain("Search your accomplishments");
   });
 
+  it("folds a long list to its section, its roles and one line for each accomplishment", () => {
+    const first = view.ledger?.entries[0];
+    if (view.ledger === undefined || first === undefined) throw new Error("fixture");
+    const ofSize = (length: number): LedgerScreenView => ({
+      ...view,
+      ledger: {
+        ...(view.ledger as NonNullable<LedgerScreenView["ledger"]>),
+        entries: Array.from({ length }, (_, index) => ({ ...first, id: `l${index}` })),
+      },
+    });
+    const long = render({ view: ofSize(8), onCorrect: () => undefined });
+    expect(long).toMatch(
+      /<details id="profile-accomplishments"[^>]*open=""><summary><h3[^>]*>Accomplishments<\/h3><span class="plain-profile-count">8</u,
+    );
+    expect(long).toContain(
+      '<details class="fact-group profile-ledger-role"><summary><h4>Platform lead · Acme</h4><span class="plain-profile-count">8</span>',
+    );
+    expect(long.match(/<details><summary class="profile-ledger-action">/gu)).toHaveLength(8);
+    // The line alone shows while folded; the quote and the buttons come after it.
+    const line = /<summary class="profile-ledger-action">.*?<\/summary>/u.exec(long)?.[0] ?? "";
+    expect(line).toContain("Moved billing to event sourcing");
+    expect(line).not.toContain("rebuilt billing on events");
+    expect(line).not.toContain("<button");
+
+    const short = render({ view: ofSize(2) });
+    expect(short).toContain('<details class="fact-group profile-ledger-role" open="">');
+    expect(short).toContain('<details open=""><summary class="profile-ledger-action">');
+  });
+
   it("asks about the same work listed with two parts, where corrections can be saved", () => {
     const first = view.ledger?.entries[0];
     if (view.ledger === undefined || first === undefined) throw new Error("fixture");
