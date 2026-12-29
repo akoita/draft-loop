@@ -7,8 +7,9 @@ import { describe, expect, it } from "vitest";
 import { buildAuthorArtifact } from "../author-output.js";
 import { createRecordedCriticAgent } from "../run-critic-agent.js";
 import { printedPages } from "./printed-pages.js";
-import { reviewFindings } from "./recruiter-review.js";
+import { recruiterReviewPrompt, reviewFindings } from "./recruiter-review.js";
 import { reviewedLines } from "./recruiter-review-agent.js";
+import { writerCraft, writerTurnInstructions } from "./writer-brief.js";
 
 // An invented career.
 const texts = [
@@ -132,6 +133,15 @@ describe("the recruiter's points", () => {
       "recruiter-wrong-fact",
       "recruiter-weak-line",
     ]);
+  });
+
+  it("tells the reviewer and the writer alike to keep a measured decision", () => {
+    // One side alone would add the line while the other takes it out, round after round.
+    for (const brief of [recruiterReviewPrompt, writerCraft]) {
+      expect(brief).toMatch(/measured comparison that led the candidate to a decision/u);
+    }
+    expect(writerTurnInstructions).toContain("measured comparison told with the decision");
+    expect(recruiterReviewPrompt).toContain("Never ask the CV to state a failure");
   });
 
   it("keeps the first eight points and accepts none", () => {
