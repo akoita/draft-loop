@@ -1032,6 +1032,27 @@ form button[type="submit"]:where(:not(.button)) {
   justify-content: flex-end;
 }
 
+.evidence-file-versions {
+  font-size: 0.875rem;
+  grid-column: 1 / -1;
+}
+
+.evidence-file-versions ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* The list's own rows are a grid; an earlier version is one plain line. */
+.evidence-files .evidence-file-versions li {
+  align-items: center;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+}
+
 .evidence-file-meta {
   font-size: 0.875rem;
   grid-column: 1;

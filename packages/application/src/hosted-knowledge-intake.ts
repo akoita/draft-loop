@@ -62,6 +62,7 @@ export interface HostedKnowledgeIntakeRecords
     | "getCandidateKnowledgeBase"
     | "listCandidateKnowledgeBases"
     | "createCandidateKnowledgeSource"
+    | "appendCandidateKnowledgeSourceVersion"
     | "listCandidateKnowledgeSources"
     | "listCandidateKnowledgeSourceVersions"
   > {
@@ -103,6 +104,8 @@ export interface HostedKnowledgeIntakeOptions {
 export interface HostedKnowledgeSourceView {
   readonly source: CandidateKnowledgeSourceRecord;
   readonly latestVersion: CandidateKnowledgeSourceVersionRecord;
+  /** The versions the latest one replaced, newest first; absent when there is none. */
+  readonly previousVersions?: readonly CandidateKnowledgeSourceVersionRecord[];
 }
 
 export interface AddHostedKnowledgeFileSourceCommand {
@@ -110,6 +113,11 @@ export interface AddHostedKnowledgeFileSourceCommand {
   readonly displayName: string;
   readonly mediaType: string;
   readonly bytes: Uint8Array;
+  /**
+   * Keep the file as the next version of the base's source with the same name and type, so runs
+   * read it in place of the older one, which stays stored. Without it a file is a new source.
+   */
+  readonly replaceSameName?: boolean;
 }
 
 export interface AddedHostedKnowledgeSource extends HostedKnowledgeSourceView {
@@ -130,10 +138,11 @@ export interface HostedKnowledgeIntake {
   readonly addFileSource: (
     command: AddHostedKnowledgeFileSourceCommand,
   ) => Promise<AddedHostedKnowledgeSource>;
-  /** A source's latest stored file, for the person to download (`readHostedKnowledgeSourceFile`). */
+  /** A source's stored file, the latest unless a version is named, for the person to download (`readHostedKnowledgeSourceFile`). */
   readonly readSourceFile: (
     knowledgeBaseId: string,
     sourceId: string,
+    versionId?: string,
   ) => Promise<HostedKnowledgeSourceFile>;
 }
 
@@ -195,9 +204,39 @@ export async function listHostedKnowledgeSources(
   for (const source of sources) {
     const versions = await records.listCandidateKnowledgeSourceVersions(knowledgeBaseId, source.id);
     const latestVersion = versions.at(-1);
-    if (latestVersion !== undefined) views.push({ source, latestVersion });
+    if (latestVersion === undefined) continue;
+    const previousVersions = versions.slice(0, -1).reverse();
+    views.push({
+      source,
+      latestVersion,
+      ...(previousVersions.length === 0 ? {} : { previousVersions }),
+    });
   }
   return views;
+}
+
+/** A file name as people compare it: letter case and Unicode spelling make no difference. */
+const comparableName = (name: string) => name.normalize("NFC").trim().toLowerCase();
+
+/** The newest source holding a file of this name and type, the one a newer file replaces. */
+function sameNamedSource(
+  sources: readonly HostedKnowledgeSourceView[],
+  command: Pick<AddHostedKnowledgeFileSourceCommand, "displayName" | "mediaType">,
+): HostedKnowledgeSourceView | undefined {
+  const name = comparableName(command.displayName);
+  return sources
+    .filter(
+      ({ source, latestVersion }) =>
+        comparableName(source.displayName) === name &&
+        latestVersion.mediaType === command.mediaType,
+    )
+    .reduce<HostedKnowledgeSourceView | undefined>(
+      (newest, view) =>
+        newest === undefined || view.latestVersion.createdAt >= newest.latestVersion.createdAt
+          ? view
+          : newest,
+      undefined,
+    );
 }
 
 /**
@@ -260,8 +299,8 @@ export function createHostedKnowledgeIntake(
     },
     listKnowledgeBases: records.listCandidateKnowledgeBases,
     listSources,
-    readSourceFile: (knowledgeBaseId, sourceId) =>
-      readHostedKnowledgeSourceFile({ records, blobs }, knowledgeBaseId, sourceId),
+    readSourceFile: (knowledgeBaseId, sourceId, versionId) =>
+      readHostedKnowledgeSourceFile({ records, blobs }, knowledgeBaseId, sourceId, versionId),
     addFileSource: async (command) => {
       const { knowledgeBaseId, bytes } = command;
       if (!isHostedSourceMediaType(command.mediaType)) {
@@ -287,31 +326,41 @@ export function createHostedKnowledgeIntake(
       }
       await ensureStore();
       const checksum = createHash("sha256").update(bytes).digest("hex");
-      const duplicate = (await listSources(knowledgeBaseId)).find(
-        ({ latestVersion }) => latestVersion.checksum === checksum,
-      );
+      const held = await listSources(knowledgeBaseId);
+      const duplicate = held.find(({ latestVersion }) => latestVersion.checksum === checksum);
       if (duplicate !== undefined) return { ...duplicate, created: false };
 
-      const sourceId = generateId();
+      const replaced =
+        command.replaceSameName === true ? sameNamedSource(held, command) : undefined;
+      const sourceId = replaced?.source.id ?? generateId();
       const versionId = generateId();
       const createdAt = now();
       const blob = await blobs.put(options.locate(versionId), bytes);
-      const written = await records.createCandidateKnowledgeSource(
-        {
-          id: sourceId,
-          knowledgeBaseId,
-          kind: "file",
-          displayName: command.displayName,
-          createdAt,
-        },
-        {
-          id: versionId,
-          mediaType: command.mediaType,
-          checksum,
-          sizeBytes: bytes.byteLength,
-          createdAt,
-        },
-      );
+      const version = {
+        id: versionId,
+        mediaType: command.mediaType,
+        checksum,
+        sizeBytes: bytes.byteLength,
+        createdAt,
+      };
+      const written =
+        replaced === undefined
+          ? await records.createCandidateKnowledgeSource(
+              {
+                id: sourceId,
+                knowledgeBaseId,
+                kind: "file",
+                displayName: command.displayName,
+                createdAt,
+              },
+              version,
+            )
+          : await records.appendCandidateKnowledgeSourceVersion(knowledgeBaseId, sourceId, version);
+      // Another upload of the same bytes won the race, and its version already has its file.
+      if (!written.created) {
+        await blobs.delete(blob);
+        return { source: written.source, latestVersion: written.version, created: false };
+      }
       await records.recordManagedCandidateKnowledgeSourceVersion({
         knowledgeBaseId,
         sourceId,
@@ -319,7 +368,14 @@ export function createHostedKnowledgeIntake(
         location: blob.location,
         recordedAt: createdAt,
       });
-      return { source: written.source, latestVersion: written.version, created: true };
+      return {
+        source: written.source,
+        latestVersion: written.version,
+        ...(replaced === undefined
+          ? {}
+          : { previousVersions: [replaced.latestVersion, ...(replaced.previousVersions ?? [])] }),
+        created: true,
+      };
     },
   };
 }

@@ -48,6 +48,12 @@ const uploadQuery = z.strictObject({
       "must be a file name without a path",
     )
     .describe("The file's name, shown in source lists and evidence references."),
+  replaceSameName: z
+    .enum(["true", "false"])
+    .optional()
+    .describe(
+      "With true, the file becomes the next version of the base's source with the same name and media type, if it has one: runs read the new version, and the older one stays downloadable. Without it, a file is always a new source.",
+    ),
 });
 
 const workspaceIdDescription =
@@ -100,6 +106,16 @@ export const knowledgeSourceViewSchema = z
     sizeBytes: z.number().int(),
     checksum: z.string().describe("Lowercase hex SHA-256 of the file."),
     createdAt: z.string().describe("When this version of the source was added."),
+    previousVersions: z
+      .array(
+        z.object({
+          versionId: z.string(),
+          sizeBytes: z.number().int(),
+          createdAt: z.string(),
+        }),
+      )
+      .optional()
+      .describe("The versions this file replaced, newest first; absent when it replaced none."),
     screening: screeningOutcomeSchema
       .optional()
       .describe("Injection screening of the uploaded file; present on upload when it is on."),
@@ -107,7 +123,11 @@ export const knowledgeSourceViewSchema = z
   .meta({ id: "KnowledgeSource" });
 
 /** A source's identity and its latest file's metadata; never its content or where it is stored. */
-export function knowledgeSourceView({ source, latestVersion }: HostedKnowledgeSourceView) {
+export function knowledgeSourceView({
+  source,
+  latestVersion,
+  previousVersions,
+}: HostedKnowledgeSourceView) {
   return {
     id: source.id,
     knowledgeBaseId: source.knowledgeBaseId,
@@ -118,6 +138,15 @@ export function knowledgeSourceView({ source, latestVersion }: HostedKnowledgeSo
     sizeBytes: latestVersion.sizeBytes,
     checksum: latestVersion.checksum,
     createdAt: latestVersion.createdAt,
+    ...(previousVersions === undefined
+      ? {}
+      : {
+          previousVersions: previousVersions.map(({ id, sizeBytes, createdAt }) => ({
+            versionId: id,
+            sizeBytes,
+            createdAt,
+          })),
+        }),
   };
 }
 
@@ -245,6 +274,7 @@ export function registerKnowledgeRoutes(
           displayName: request.query.name,
           mediaType,
           bytes,
+          ...(request.query.replaceSameName === "true" ? { replaceSameName: true } : {}),
         });
         // Before any run can use it: each imported repository starts sensitive.
         if (pullRequestRepositories !== undefined && options.sensitivityRules !== undefined) {

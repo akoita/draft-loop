@@ -1534,6 +1534,11 @@ export interface ApiSchemas {
     readonly sizeBytes: number;
     readonly checksum: string;
     readonly createdAt: string;
+    readonly previousVersions?: readonly ({
+      readonly versionId: string;
+      readonly sizeBytes: number;
+      readonly createdAt: string;
+    })[];
     readonly screening?: ApiSchemas["ScreeningOutcome"];
   };
   "Me": {
@@ -4127,6 +4132,7 @@ export interface ApiOperations {
     };
     readonly query: {
       readonly name: string;
+      readonly replaceSameName?: "true" | "false";
     };
     readonly body: Blob;
     readonly contentType: "application/pdf" | "application/vnd.openxmlformats-officedocument.wordprocessingml.document" | "text/markdown" | "text/plain" | "application/json" | "text/csv";
@@ -4136,6 +4142,9 @@ export interface ApiOperations {
     readonly path: {
       readonly knowledgeBaseId: string;
       readonly sourceId: string;
+    };
+    readonly query?: {
+      readonly versionId?: string;
     };
     readonly response: Blob;
   };

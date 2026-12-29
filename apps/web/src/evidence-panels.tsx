@@ -69,6 +69,8 @@ export interface FileChecksPanelProps {
   readonly details: (source: KnowledgeSource) => ReactNode;
   /** What the person can do with a file, such as download it. */
   readonly actions?: (source: KnowledgeSource) => ReactNode;
+  /** What to show under a file, such as the versions it replaced. */
+  readonly below?: (source: KnowledgeSource) => ReactNode;
 }
 
 /** The files in the selected knowledge bases, each with when it was added and its screening status. */
@@ -78,6 +80,7 @@ export function FileChecksPanel({
   screeningProblem,
   details,
   actions,
+  below,
 }: FileChecksPanelProps) {
   const files = groups?.flatMap((group) => group.sources) ?? [];
   return (
@@ -137,6 +140,7 @@ export function FileChecksPanel({
                         {added === undefined ? null : `${added} · `}
                         {formatBytes(source.sizeBytes)}
                       </div>
+                      {below?.(source)}
                     </li>
                   );
                 })}
@@ -255,7 +259,40 @@ export function EvidenceFileChecks({ client, revision, groups, problem }: Eviden
       screeningProblem={screening.problem}
       details={details}
       actions={actions}
+      below={(source) => <EarlierVersions client={client} source={source} />}
     />
+  );
+}
+
+/** The versions a newer file of the same name replaced, folded: runs no longer read them. */
+export function EarlierVersions({
+  client,
+  source,
+}: {
+  readonly client: ApiClient;
+  readonly source: KnowledgeSource;
+}) {
+  const versions = source.previousVersions ?? [];
+  if (versions.length === 0) return null;
+  return (
+    <details className="evidence-file-versions">
+      <summary>
+        {t`Earlier versions (${versions.length})`}{" "}
+        <span className="sr-only">{source.displayName}</span>
+      </summary>
+      <p className="muted">{t`New CVs use only the latest version. To go back, download an earlier version and add it again.`}</p>
+      <ul>
+        {versions.map((version) => (
+          <li key={version.versionId}>
+            <span className="muted">
+              {fileAddedLine({ ...source, createdAt: version.createdAt })} ·{" "}
+              {formatBytes(version.sizeBytes)}
+            </span>{" "}
+            <DownloadFileButton client={client} source={source} versionId={version.versionId} />
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 
@@ -263,9 +300,12 @@ export function EvidenceFileChecks({ client, revision, groups, problem }: Eviden
 function DownloadFileButton({
   client,
   source,
+  versionId,
 }: {
   readonly client: ApiClient;
   readonly source: KnowledgeSource;
+  /** An earlier version; the latest without it. */
+  readonly versionId?: string;
 }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | undefined>(undefined);
@@ -278,7 +318,7 @@ function DownloadFileButton({
         onClick={() => {
           setBusy(true);
           setProblem(undefined);
-          void downloadSourceFile(client, source)
+          void downloadSourceFile(client, source, versionId)
             .then((bytes) => saveFile(bytes, source.displayName))
             .catch((error: unknown) => setProblem(describeError(error)))
             .finally(() => setBusy(false));

@@ -354,6 +354,29 @@ describe("source uploads", () => {
     expect(addFileSource).not.toHaveBeenCalled();
   });
 
+  it("replaces a file of the same name only when asked, and lists the version it replaced", async () => {
+    const addFileSource = vi.fn(async () => ({
+      ...sourceView,
+      previousVersions: [{ ...sourceView.latestVersion, id: "version-0" }],
+      created: true,
+    }));
+    await build({ addFileSource });
+    const url = "/v1/knowledge-bases/base-1/sources?name=career.md";
+
+    await upload("# Experience", "text/markdown", url);
+    expect(addFileSource).toHaveBeenLastCalledWith(
+      expect.not.objectContaining({ replaceSameName: true }),
+    );
+    const response = await upload("# Experience", "text/markdown", `${url}&replaceSameName=true`);
+
+    expect(addFileSource).toHaveBeenLastCalledWith(
+      expect.objectContaining({ replaceSameName: true }),
+    );
+    expect(response.json().previousVersions).toEqual([
+      { versionId: "version-0", sizeBytes: 42, createdAt: at },
+    ]);
+  });
+
   it("keeps parsing JSON on every other route", async () => {
     await build({ createKnowledgeBase: async () => base });
 
@@ -378,7 +401,7 @@ describe("source file downloads", () => {
 
   it("sends the stored bytes as an attachment under the file's own name", async () => {
     const readSourceFile = vi.fn(async () => ({
-      ...sourceView,
+      version: sourceView.latestVersion,
       source: { ...sourceView.source, displayName: "Résumé notes.md" },
       bytes: new TextEncoder().encode("# Fictional notes\n"),
     }));
@@ -387,7 +410,7 @@ describe("source file downloads", () => {
     const response = await download();
 
     expect(response.statusCode).toBe(200);
-    expect(readSourceFile).toHaveBeenCalledWith("base-1", "source-1");
+    expect(readSourceFile).toHaveBeenCalledWith("base-1", "source-1", undefined);
     expect(response.body).toBe("# Fictional notes\n");
     expect(response.headers["content-type"]).toContain("text/markdown");
     expect(response.headers["content-disposition"]).toBe(
@@ -395,6 +418,13 @@ describe("source file downloads", () => {
     );
     expect(response.headers["x-content-sha256"]).toBe("b".repeat(64));
     expect(response.headers["cache-control"]).toBe("private, no-store");
+
+    await app.inject({
+      method: "GET",
+      url: "/v1/knowledge-bases/base-1/sources/source-1/file?versionId=version-0",
+      headers: { authorization },
+    });
+    expect(readSourceFile).toHaveBeenLastCalledWith("base-1", "source-1", "version-0");
   });
 
   it.each([

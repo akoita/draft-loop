@@ -187,6 +187,28 @@ describe("career evidence over HTTP", () => {
     });
   });
 
+  it("asks for a file of the same name to be replaced, and says it was", async () => {
+    const older = source("src-1", "ver-1");
+    const { knowledge, calls } = knowledgeOver(
+      {
+        "GET /v1/knowledge-bases/{knowledgeBaseId}/sources": () => ({ sources: [older] }),
+        "POST /v1/knowledge-bases/{knowledgeBaseId}/sources": () => ({
+          ...source("src-1", "ver-2"),
+          previousVersions: [
+            { versionId: "ver-1", sizeBytes: older.sizeBytes, createdAt: older.createdAt },
+          ],
+        }),
+      },
+      async () => markdown("example-cv.md"),
+    );
+
+    const result = await knowledge.importCandidateKnowledgeFile(storeId, "kb-a");
+
+    expect(result).toMatchObject({ versionId: "ver-2", version: 2, outcome: "new-version" });
+    const upload = calls.find(({ operation }) => operation.startsWith("POST"));
+    expect(upload?.input).toMatchObject({ query: { replaceSameName: "true" } });
+  });
+
   it("uploads pasted text as a plain-text file named after its title, without a picker", async () => {
     const pickFile = vi.fn<PickFile>();
     const { knowledge, calls } = knowledgeOver(
