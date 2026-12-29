@@ -75,6 +75,21 @@ describe("certificates in PDF (#4358)", () => {
     });
   });
 
+  it("takes the issuer from the signature", () => {
+    const certificate = pdf([
+      "This is to certify that",
+      "Ada Example",
+      "has met the requirements at the Harbour 9 Certified level.",
+      "Date certified: 6 September 2019",
+      "Grace Sample, President and CEO, The Harbour Group",
+    ]);
+    expect(readCertificatePdf(certificate).guess).toMatchObject({
+      name: "Harbour 9 Certified",
+      issuer: "The Harbour Group",
+      issuedOn: "2019-09-06",
+    });
+  });
+
   it("leaves out what it cannot tell", () => {
     const two = readCertificatePdf(
       pdf([

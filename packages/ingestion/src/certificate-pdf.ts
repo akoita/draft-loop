@@ -48,6 +48,9 @@ const nameWords =
 /** `an online course authorized by Example Cloud and offered through Example Campus`. */
 const offered =
   /^an? (?:online|non-credit)\b.*?\bauthorized by (.{2,80}?)(?: and offered through\b|$)/iu;
+/** `Ada Example, President and CEO, Example Group`: a signature names who issues it. */
+const signed =
+  /\b(?:president|chief executive officer|ceo|chair(?:man|woman|person)?|executive director)(?: (?:and|&) (?:ceo|president|founder))?(?:,| of) (\p{Lu}[^,;:]{2,60})$/iu;
 /** `at the Example 9 Certified level`. */
 const level = /\bat the (.{3,80}? Certified) level\b/iu;
 const genericTitle =
@@ -168,7 +171,12 @@ export function readCertificatePdf(bytes: Uint8Array): CertificatePdf {
     .filter((line) => line !== "");
   const name = nameIn(lines, title)?.replace(/ exam(?:ination)?\.?$/iu, "");
   const issuer = lines
-    .map((line) => /^(.{2,60}) Certified$/u.exec(line)?.[1] ?? offered.exec(line)?.[1])
+    .map(
+      (line) =>
+        /^(.{2,60}) Certified$/u.exec(line)?.[1] ??
+        offered.exec(line)?.[1] ??
+        signed.exec(line)?.[1]?.replace(/\.$/u, ""),
+    )
     .find(Boolean);
   const course = courseText.test(`${title ?? ""}\n${text}`) && !certifiedName.test(name ?? "");
   const {

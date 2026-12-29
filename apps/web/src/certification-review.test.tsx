@@ -54,6 +54,12 @@ describe("certificates from a folder (#4359)", () => {
       ],
       ["Harbour School/Safe Mooring/certificate.pdf", "Safe Mooring", "Harbour School"],
       ["Certificates/Night Sailing/certificat_night.pdf", "Night", "Night Sailing"],
+      [
+        "Certificates/Harbour School/ada-exampel-safe-mooring.pdf",
+        "Ada exampel safe mooring",
+        "Harbour School",
+      ],
+      ["Certificates/Harbour School/ada-exmple-safe-mooring.pdf", "Safe mooring", "Harbour School"],
       ["certificate-1784763543.pdf", "", ""],
     ];
     for (const [path, name, issuer] of cases) {
@@ -69,6 +75,8 @@ describe("certificates from a folder (#4359)", () => {
     );
     expect(draft).toMatchObject({ chosen: true, issuer: "Harbour School", issuedOn: "" });
     expect(review([draft])).toContain("the day the file was made");
+    expect(review([draft])).not.toContain("Who issued it?");
+    expect(review([{ ...draft, issuer: "" }])).toContain("Who issued it?");
     expect(entryOf(draft)).toEqual({
       kind: "certification",
       name: "Safe Mooring",
