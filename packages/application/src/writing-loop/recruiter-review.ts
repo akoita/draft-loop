@@ -45,7 +45,7 @@ WHAT TO ANSWER
 needs: the job's needs from step 1, in order. For each, proof holds the best proof, copied exactly from one passage, and source that passage's id, both empty when no passage proves it; line is the line that shows this proof, or empty when none does.
 points: at most ${maximumReviewPoints}, the one that would most change your decision first. A need whose best proof has no line, or a line that hides it, is a point before any other. None when you would change nothing. Never fill the list. Each point is one of:
 - missing-proof: a passage proves something the job turns on, and the CV leaves it out or hides it. Quote the passage in proof.
-- weak-line: a line takes room and proves little for this job, or takes much more room than it proves.
+- weak-line: a line takes room and proves little for this job, such as a routine operation the candidate's titles or certifications already lead a reader to expect when the job is not about it, or takes much more room than it proves.
 - unclear-line: a line proves something for this job and a reader misses it, such as an inner mechanism in place of what it did for people, unexplained names, a word only one company or country uses, a word translated from another language that a native speaker in this trade would not use, a list in place of a sentence, or a word said twice.
 - opening: the headline or the summary does not make the case for this job.
 - wrong-fact: a line says something its passages contradict or a passage elsewhere corrects, or claims the whole of something they give the candidate a part of. Quote the passage in proof. That passage speaks of the same thing as the line: one about another feature, person or time contradicts nothing.
