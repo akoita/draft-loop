@@ -56,7 +56,3 @@ export function unlistedFactCheck(entries: readonly string[]): UnlistedFactCheck
     },
   };
 }
-
-/** One fact against `entries`; see `unlistedFactCheck`. */
-export const isUnlistedFact = (fact: ListedFactInput, entries: readonly string[]): boolean =>
-  unlistedFactCheck(entries).isUnlisted(fact);

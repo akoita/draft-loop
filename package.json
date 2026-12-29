@@ -66,7 +66,6 @@
     "eval:case-pack": "tsx packages/evaluations/src/case-pack-score-command.ts",
     "cv:test": "tsx apps/worker/src/cv-test-command.ts",
     "eval:bench": "tsx packages/application/src/cv-bench/command.ts",
-    "eval:ledger": "tsx packages/application/src/accomplishment-ledger-check-command.ts",
     "eval:selection": "tsx packages/application/src/cv-selection-check-command.ts",
     "eval:live": "tsx packages/evaluations/src/eval-live-command.ts",
     "eval:scores": "tsx packages/application/src/prompt-score-gate-command.ts",

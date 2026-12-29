@@ -11,7 +11,8 @@ rule. It is manual and paid, and never runs in hosted CI.
 Prerequisites:
 
 - a private case pack (see [case-pack scoring](case-pack-scoring.md));
-- a ledger built from it with [`pnpm eval:ledger`](ledger-check.md);
+- an accomplishment ledger of the same evidence as JSON, such as the `ledger`
+  the API returns for its career profile;
 - a requirements file: a JSON list of `{ "id", "text", "priority" }`;
 - `ANTHROPIC_API_KEY` in the environment (or `OPENAI_API_KEY` with
   `--company openai`).

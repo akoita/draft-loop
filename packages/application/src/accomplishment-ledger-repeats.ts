@@ -60,12 +60,6 @@ const carries = (other: ComparedText, said: ComparedEntry): boolean =>
   holds(other, said.action) &&
   holds(other, said.text);
 
-/** Whether one of `listed`, each given as all its text, already says what `entry` says. */
-export function repeatsListedEntry(entry: SaidEntry, listed: readonly string[]): boolean {
-  const said = compared(entry);
-  return listed.some((other) => carries(comparedText(other), said));
-}
-
 /** A ledger entry's subject and how well its result is proved. */
 type RepeatableEntry = Pick<AccomplishmentLedgerEntry, "subjectId" | "strength"> & {
   readonly action: { readonly value: string };

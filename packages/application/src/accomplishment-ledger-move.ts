@@ -7,7 +7,6 @@ import type {
 } from "@draft-loop/schemas/accomplishment-ledger";
 import type { CanonicalCandidateProfileVersionRecord } from "@draft-loop/storage";
 
-import { accomplishmentLedgerCallSubjects } from "./accomplishment-ledger-derivation.js";
 import { statedWords } from "./stated-passages.js";
 
 /*
@@ -70,13 +69,25 @@ const employerOf = (facts: readonly Fact[], subjectId: string) => {
   return employer === undefined ? undefined : plain(employer.value);
 };
 
+/** A subject of only certifications, languages or the like holds no accomplishments. */
+const workSubjectCategories: ReadonlySet<string> = new Set([
+  "role",
+  "employer",
+  "project",
+  "achievement",
+]);
+const subjectsWithWork = (facts: readonly Fact[]): readonly string[] =>
+  facts.flatMap(({ subjectId, category }) =>
+    subjectId !== undefined && workSubjectCategories.has(category) ? [subjectId] : [],
+  );
+
 /** Each role or project of the old reading with the one of the new reading it became. */
 function movedSubjects(
   old: readonly ReadFact[],
   matches: ReadonlyMap<string, readonly ReadFact[]>,
   now: readonly Fact[],
 ): ReadonlyMap<string, string> {
-  const places = new Set(accomplishmentLedgerCallSubjects(now));
+  const places = new Set(subjectsWithWork(now));
   const before = old.map(({ fact }) => fact);
   const votes = new Map<string, Map<string, number>>();
   for (const { fact } of old) {
