@@ -18,3 +18,12 @@ export function sharedEvidenceEnabled(
 ): boolean {
   return env[sharedEvidenceSetting]?.trim().toLowerCase() === "on";
 }
+
+export const foundCitationsSetting = "DRAFT_LOOP_FOUND_CITATIONS";
+
+/** Whether code adds the citation a line most likely forgot before it is read; off by default. */
+export function foundCitationsEnabled(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
+  return env[foundCitationsSetting]?.trim().toLowerCase() === "on";
+}

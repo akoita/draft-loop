@@ -52,6 +52,10 @@ flowchart TD
    A source is cut at blank lines, so a job's employer and dates are often a passage
    apart from its text (`passage-headings.ts`). The check and the reader see the
    headings above a cited passage, and a line that states one cites it too.
+   With `DRAFT_LOOP_FOUND_CITATIONS=on` (off by default), code also adds the citation
+   a line most likely forgot: the closest passage under the same heading that states
+   the missing figure, date, address or name, or the only passage that holds a figure
+   or an address. The reader is told and decides whether it speaks of the same thing.
 4. **Code notes what is wrong with the whole CV** (`draft-notes.ts`): the printed
    page count, a name left in the header's title, which does not print, a missing job or section, a job heading with nothing under it, missing
    contact details, more than four bullets in a row, small print, and the [quality warnings](drafting-and-review.md#deterministic-quality-warnings).
