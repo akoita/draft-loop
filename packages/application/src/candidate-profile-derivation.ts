@@ -42,6 +42,8 @@ import {
 } from "./candidate-profile-incremental.js";
 import { candidateProfileSourceTooLargeMessage } from "./candidate-profile-input-error.js";
 import type { CanonicalCandidateProfilePersistenceService } from "./candidate-profile-persistence.js";
+import { readPreviousSourceTexts } from "./candidate-profile-previous-sources.js";
+import { profileSectionReuseEnabled } from "./candidate-profile-section-reuse.js";
 import {
   effectiveCandidateEvidenceKind,
   recordedCanonicalProfileEvidenceKinds,
@@ -172,6 +174,8 @@ export interface CanonicalCandidateProfileDerivationDependencies {
   readonly openKnowledgeStore?: (root: string) => Promise<CandidateKnowledgeRunStore>;
   readonly ingestBytes?: typeof defaultIngestBytes;
   readonly now?: () => string;
+  /** Read only the changed sections of a changed source; defaults to the host's setting. */
+  readonly sectionReuse?: boolean;
 }
 
 interface MaterializationResult {
@@ -545,16 +549,29 @@ export function createCanonicalCandidateProfileDerivationService(
       command.excludedSensitivityTiers,
       materialization.sensitivityRulesApplied,
     );
+    const latest = await dependencies.persistence.getLatestCanonicalCandidateProfile(
+      command.workspaceId,
+      command.profileId,
+    );
+    const bySection =
+      command.fullExtraction !== true &&
+      (dependencies.sectionReuse ?? profileSectionReuseEnabled());
     const plan = planIncrementalCanonicalProfileExtraction({
-      latest: await dependencies.persistence.getLatestCanonicalCandidateProfile(
-        command.workspaceId,
-        command.profileId,
-      ),
+      latest,
       identity: dependencies.extractionIdentity,
       fullExtraction: command.fullExtraction === true,
       snapshot,
       materials: materialization.materials,
       sensitivity,
+      ...(bySection
+        ? {
+            previousTexts: await readPreviousSourceTexts(latest, materialization.materials, {
+              storeRoots: selections.map((selection) => selection.storeRoot),
+              openKnowledgeStore,
+              ingestBytes,
+            }),
+          }
+        : {}),
     });
     return { selectionCommand, snapshot, materialization, sensitivity, plan, createdAt };
   };
@@ -575,7 +592,7 @@ export function createCanonicalCandidateProfileDerivationService(
       );
       const unboundableReferences = unboundable.map((material) => material.reference);
       const unboundableKeys = new Set(unboundableReferences.map(referenceKey));
-      const freshlyExtracted =
+      const extraction =
         boundable.length === 0
           ? { facts: [], issues: [] }
           : await processCanonicalCandidateProfileExtraction(dependencies.extractor, {
@@ -585,9 +602,10 @@ export function createCanonicalCandidateProfileDerivationService(
               ...(command.signal === undefined ? {} : { signal: command.signal }),
               ...(command.onProgress === undefined ? {} : { onProgress: command.onProgress }),
             });
+      const freshlyExtracted = plan.withoutContextFacts?.(extraction) ?? extraction;
       let capacityLimit: CandidateProfileCapacityLimit | undefined;
       let extracted = freshlyExtracted;
-      if (plan.reusedSourceCount > 0) {
+      if (plan.reusedSourceCount > 0 || plan.reusedFacts.length > 0) {
         try {
           extracted = reconcileCanonicalCandidateProfileFacts({
             reusedFacts: plan.reusedFacts,

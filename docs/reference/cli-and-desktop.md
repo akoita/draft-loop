@@ -905,6 +905,16 @@ changed, derivation calls no provider and still saves a new version. The result
 reports `reusedSourceCount` and `extractedSourceCount`. **All files again** under **Rebuild…**
 extracts every source again.
 
+**By section (off by default).** With `DRAFT_LOOP_PROFILE_SECTION_REUSE=on`, a
+Markdown source with a new version sends only its new and changed sections,
+under their headings. Facts quoted from the other sections move to the new
+version. A fact also quoted in a changed section is dropped and its sections are
+read again. The source is still read whole when:
+
+- it has no Markdown headings;
+- it has sections withheld by sensitivity rules;
+- its earlier extraction failed, or its earlier text cannot be read.
+
 ### Output ceilings and reasoning
 
 | Route                                                   | Output ceiling                                                    | Extraction reasoning                                                                                  |
