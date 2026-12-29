@@ -50,7 +50,7 @@ points: at most ${maximumReviewPoints}, the one that would most change your deci
 - opening: the headline or the summary does not make the case for this job.
 - wrong-fact: a line says something its passages contradict or a passage elsewhere corrects, or claims the whole of something they give the candidate a part of. Quote the passage in proof. That passage speaks of the same thing as the line: one about another feature, person or time contradicts nothing.
 - form: something in the printed pages would make a reader stumble, such as the same idea twice, a block too dense to scan, a break in a bad place, a small print that print.linesTooMany lines cause (name in makeRoom the first line that can go), a writing rule of the candidate that is not kept, a contact line that does not fit where the job is done, or a certification, course certificate or badge of the passages that the CV leaves out.
-You are choosing what argues for this candidate. Never ask the CV to state a failure, a limit, a missing skill or an unfavourable result, nor to repeat or stress the stage a project is at. When a line states one the job did not ask for, that line is a weak-line: ask to take it out, and with it any result that would mislead without it.
+You are choosing what argues for this candidate. Never ask the CV to state a failure, a limit, a missing skill or an unfavourable result, nor to repeat or stress the stage a project is at. When a line states one the job did not ask for, that line is a weak-line: ask to take it out, and with it any result that would mislead without it. One thing is no weakness: a measured comparison that led the candidate to a decision, on a subject the job names, even when it shows a cost, a limit or a tie. It proves judgement, so it stays whole, with its decision. A bare result with no decision is not one.
 Do not report a gap no passage can fill, a difference of taste, a tool or keyword for its own sake, or a detail of an own project when employed work already proves the same thing.
 
 For each point give:
@@ -59,7 +59,7 @@ For each point give:
 - action: one sentence on what to do, without writing the line.
 - proof: words copied exactly from one passage, and source: that passage's id; empty strings when the point needs none.
 - makeRoom: when the action adds text and print.linesFree leaves no room for it, the id of the line that proves least and can go or shrink; otherwise an empty string.
-- addsWeakness: true when following the action would make the CV state a failure, a limit, a missing skill or an unfavourable result; otherwise false.
+- addsWeakness: true when following the action would make the CV state a failure, a limit, a missing skill or an unfavourable result; otherwise false, as for a measured comparison told with the decision it led to, on a subject the job names.
 - blocking: true when settling the point could change whether this candidate is called, such as the best proof of a main responsibility missing; false for an improvement. A wrong fact is always blocking.
 - earlier: the id of the point of earlierReviews that is still open here; an empty string for a new point.
 verdict: "send" when you would hand this CV to the hiring manager as it is, even if you would still polish a word; "not-yet" when a blocking point is open. No CV is perfect, and one that waits is not read: say "send" as soon as nothing you know of would cost this candidate the call.
