@@ -129,15 +129,20 @@ it has no new commit.
 - **Status.** The status its README gives the whole project is one fact. Alpha, beta, staging and prototype stay in the fact. Planned
   work is refused.
 - **Someone else's project.** Only the person's own part is kept.
-- **A contradiction.** A fact that gives another figure than the profile is
-  shown with the read and never added.
+- **A contradiction.** A fact that gives another figure than one the person or
+  another source put in the profile is shown with the read and never added.
 
 ### How facts enter the profile
 
 A read saves one Markdown source with one passage per fact, and one new
-profile version. It only adds facts, except that a later read which finds
-something new also replaces the working period of the one before. The facts join
-the profile's own project when its name or address matches. A reviewed profile stays reviewed.
+profile version. The facts join the profile's own project when its name or
+address matches. A reviewed profile stays reviewed.
+
+**When something changed,** the new fact takes the place of the one an earlier
+read of the same repository added: another status, another figure, or a fact the
+model names as out of date. Along with news, the working period is replaced too.
+Facts from other sources, and those the person wrote or reworded, are never
+replaced.
 
 A repository that was read is the main source for its shipped work: an approved
 work journal note about it adds only
