@@ -87,6 +87,27 @@ describe("Anthropic prompt layout", () => {
     expect(anthropicCacheLifetime({ input: cached.input })).toBeUndefined();
   });
 
+  it("ends the part other runs share at its own breakpoint, on the same lifetime", () => {
+    const withShared = (sharedInputMembers: number) =>
+      anthropicPromptLayout(
+        { ...cached, promptCache: { ...promptCache, lifetime: "5m", sharedInputMembers } },
+        JSON.stringify,
+      ).messages[0]?.content;
+    const cache_control = { type: "ephemeral", ttl: "5m" };
+    expect(withShared(1)).toEqual([
+      { type: "text", text: JSON.stringify({ context: input.context }), cache_control },
+      {
+        type: "text",
+        text: JSON.stringify({ retrievedEvidence: input.retrievedEvidence }),
+        cache_control,
+      },
+      { type: "text", text: " Revise the draft." },
+      { type: "text", text: JSON.stringify({ round: 2, findings: [] }) },
+    ]);
+    // Nothing is left for the run's own part, so one breakpoint is enough.
+    expect(withShared(2)).toHaveLength(3);
+  });
+
   it("leaves out empty call instructions", () => {
     const layout = anthropicPromptLayout(
       { ...cached, promptCache: { ...promptCache, callInstructions: "" } },

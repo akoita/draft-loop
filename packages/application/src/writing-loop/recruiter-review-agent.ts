@@ -13,12 +13,8 @@ import {
   parseCritique,
   withResolvableFindingTargets,
 } from "../critic-critique-contract.js";
-import { modelFacingRunEvidence } from "../model-facing-evidence.js";
 import type { ProviderCriticAgentDependencies } from "../provider-critic-agent.js";
-import {
-  createRequirementAchievementPlan,
-  type PreferredRequirementEvidence,
-} from "../requirement-achievement-plan.js";
+import type { PreferredRequirementEvidence } from "../requirement-achievement-plan.js";
 import {
   billedUsageOf,
   responseExecution,
@@ -28,6 +24,7 @@ import {
 import { reportCallEvidence } from "../run-call-evidence.js";
 import { criticOutputBudget } from "../run-model-profiles.js";
 import { roomWorthUsing } from "./draft-notes.js";
+import { loopEvidenceInput } from "./evidence-input.js";
 import { type FirstReading, readAsStranger } from "./first-reading.js";
 import { printedPages } from "./printed-pages.js";
 import {
@@ -44,9 +41,6 @@ import {
  * critique and its omission checks, and returns the same findings and coverage verdicts, so the
  * stop rules, the review screen and approval do not know which one read the CV.
  */
-
-/** The members every review of a run repeats: context, passages and the suggestions. */
-const stableInputMembers = 3;
 
 /** Room for the reviewer's thinking and its answer, within what the model can write. */
 const reviewOutputTokens = 48_000;
@@ -148,13 +142,12 @@ function reviewMemory(
 /** The review's one call, and how to read its points. */
 export function recruiterReviewCall(input: RecruiterReviewInput) {
   const { context, artifact, lines, retrievedEvidence, candidateDirection, signal } = input;
-  const evidence = modelFacingRunEvidence(
+  const prefix = loopEvidenceInput(
+    recruiterReviewPrompt,
+    context,
+    input.promptContext,
     retrievedEvidence,
-    createRequirementAchievementPlan(
-      context.requirements,
-      retrievedEvidence,
-      input.preferredEvidence,
-    ),
+    input.preferredEvidence,
   );
   const aliases = createAuthorEvidenceAliases(retrievedEvidence.map(({ id }) => id));
   const lineOf = new Map(lines.map(({ id, blockId }) => [blockId, id]));
@@ -177,23 +170,17 @@ export function recruiterReviewCall(input: RecruiterReviewInput) {
   const call: ModelRequest<JsonObject> = {
     contextSnapshotId: context.id,
     model,
-    systemPrompt: `${recruiterReviewPrompt}\n\n${callInstructions}`,
+    systemPrompt: `${prefix.systemPrompt}\n\n${callInstructions}`,
     // The prompt, the context and the passages repeat in every review of a run, so the later ones
     // read them from the provider's cache.
     promptCache: {
-      systemPrompt: recruiterReviewPrompt,
+      systemPrompt: prefix.systemPrompt,
       callInstructions,
-      stableInputMembers,
+      ...prefix.cache,
       outputSchemas: { [recruiterReviewOutputName]: recruiterReviewJsonSchema },
     },
     input: {
-      ...aliases.toModel(
-        toJson({
-          context: input.promptContext,
-          retrievedEvidence: evidence.retrievedEvidence,
-          achievementPlan: evidence.achievementPlan,
-        }),
-      ),
+      ...aliases.toModel(toJson(prefix.input)),
       ...toJson({
         printedPages: input.pages,
         print: {
