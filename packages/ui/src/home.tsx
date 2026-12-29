@@ -992,6 +992,8 @@ export interface HomeScreenProps {
   readonly onApplicationCreated: (application: ApplicationSummaryView) => void;
   readonly onOpenApplication: (application: ApplicationSummaryView) => void;
   readonly onOpenApplications: () => void;
+  /** Told each list Home reads or changes, for the menu's short list. */
+  readonly onApplicationsRead?: (applications: readonly ApplicationSummaryView[]) => void;
   /** Told after a card renamed an application, so the window's pages use the new name. */
   readonly onApplicationRenamed: (application: ApplicationSummaryView) => void;
   readonly onManageProfile: () => void;
@@ -1017,6 +1019,7 @@ export function HomeScreen({
   onApplicationCreated,
   onOpenApplication,
   onOpenApplications,
+  onApplicationsRead,
   onApplicationRenamed,
   onManageProfile,
   onManageEvidence,
@@ -1027,6 +1030,11 @@ export function HomeScreen({
   const [freshness, setFreshness] = useState<ProfileFreshnessResult | undefined>(undefined);
   const [evidence, setEvidence] = useState<CareerEvidenceStatus>({ kind: "loading" });
   const [applications, setApplications] = useState<HomeApplicationsState>({ status: "loading" });
+  const applicationsRead = useRef(onApplicationsRead);
+  applicationsRead.current = onApplicationsRead;
+  useEffect(() => {
+    if (applications.status === "ready") applicationsRead.current?.(applications.applications);
+  }, [applications]);
   const profileRef = useRef(profileCapabilities);
   profileRef.current = profileCapabilities;
   const evidenceRef = useRef(evidenceCapabilities);

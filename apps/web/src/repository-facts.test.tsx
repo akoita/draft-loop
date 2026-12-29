@@ -19,6 +19,7 @@ import {
   repositoryLabel,
   repositoryStatusText,
   splitRepositories,
+  unfinishedFirst,
 } from "./repository-facts-model.js";
 
 const repository = (extra: Partial<CareerRepository> = {}): CareerRepository => ({
@@ -278,5 +279,21 @@ describe("the repositories on the Career evidence page (#4202)", () => {
     expect(repositoryFactsOff(new Error("offline"))).toBe(false);
     expect(repositoryFactsProblem(refusal("too_many_repositories"))).toContain("At most 10");
     expect(repositoryFactsProblem(refusal("github_busy"))).toContain("in an hour");
+  });
+});
+
+describe("a long list of repositories", () => {
+  it("shows the first ones and a button for all, those already read last", () => {
+    const read = { ...added, name: "ada-example/read" };
+    const others = Array.from({ length: 7 }, (_, index) =>
+      repository({ name: `ada-example/project-${index}` }),
+    );
+    const ordered = unfinishedFirst([read, ...others], new Map());
+    expect(ordered.at(-1)).toBe(read);
+
+    const html = render(list(read, ...others));
+    expect(html).toContain("Show all 8");
+    expect(html).toContain("ada-example/project-4");
+    expect(html).not.toContain('href="https://github.com/ada-example/project-5"');
   });
 });

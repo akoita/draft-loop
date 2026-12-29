@@ -1933,6 +1933,11 @@ msgstr "tout"
 msgid "All"
 msgstr "Tout"
 
+#. placeholder {0}: applications.total
+#: packages/ui/src/app-menu.tsx
+msgid "All {0} applications"
+msgstr "Les {0} candidatures"
+
 #: packages/ui/src/profile-plain-details.tsx
 msgid "All facts"
 msgstr "Tous les faits"
@@ -3209,6 +3214,10 @@ msgstr "Fait approuvé le plus proche :"
 #: packages/ui/src/project-card-facts.tsx
 msgid "Code project"
 msgstr "Projet de code"
+
+#: apps/web/src/repository-facts.tsx
+msgid "Code repositories"
+msgstr "Dépôts de code"
 
 #: packages/ui/src/profile.tsx
 msgid "Collapse all"
@@ -4709,10 +4718,6 @@ msgstr "Faits par catégorie"
 #: packages/ui/src/cover-letter-kit-screen.tsx
 msgid "Facts from your career record"
 msgstr "Faits de votre dossier de carrière"
-
-#: apps/web/src/repository-facts.tsx
-msgid "Facts from your code repositories"
-msgstr "Faits tirés de vos dépôts de code"
 
 #: packages/ui/src/career-signposts.tsx
 msgid "Facts Redakloop finds in these documents are reviewed and edited in Career profile."
@@ -7964,6 +7969,10 @@ msgstr "Sur LinkedIn, ouvrez Préférences, puis Confidentialité des données, 
 msgid "On site"
 msgstr "Sur place"
 
+#: packages/ui/src/page-sections.tsx
+msgid "On this page"
+msgstr "Sur cette page"
+
 #: packages/ui/src/writing-policy-editor.tsx
 msgid "One"
 msgstr "Une"
@@ -9178,6 +9187,10 @@ msgstr "Reconstruire votre profil"
 #: packages/ui/src/profile-rebuild-card.tsx
 msgid "Rebuild…"
 msgstr "Reconstruire…"
+
+#: packages/ui/src/app-menu.tsx
+msgid "Recent applications"
+msgstr "Candidatures récentes"
 
 #: apps/web/src/feedback.tsx
 #: apps/web/src/operator.tsx
@@ -10581,6 +10594,10 @@ msgstr "Rechercher dans vos faits"
 msgid "Section usage"
 msgstr "Utilisation des sections"
 
+#: packages/ui/src/app-menu.tsx
+msgid "Sections of this page"
+msgstr "Sections de cette page"
+
 #: apps/web/src/private-sections.tsx
 msgid "sections whose heading"
 msgstr "les sections dont le titre"
@@ -10866,6 +10883,11 @@ msgstr "Afficher {0}"
 msgid "show all"
 msgstr "tout afficher"
 
+#. placeholder {0}: items.length
+#: packages/ui/src/short-list.tsx
+msgid "Show all {0}"
+msgstr "Tout afficher ({0})"
+
 #: packages/ui/src/profile-ledger.tsx
 msgid "Show all {total} accomplishments"
 msgstr "Afficher les {total} réalisations"
@@ -10894,6 +10916,10 @@ msgstr "Afficher les commandes"
 #: packages/ui/src/display-preference.tsx
 msgid "Show everything"
 msgstr "Tout afficher"
+
+#: packages/ui/src/short-list.tsx
+msgid "Show fewer"
+msgstr "En afficher moins"
 
 #: apps/web/src/operator.tsx
 msgid "Show invites"

@@ -10,6 +10,7 @@ export const frenchHelpGuide: HelpGuide = {
       paragraphs: [
         "Dans le menu, ouvrez Éléments de parcours. Déposez un CV ou d’autres documents sur la page, collez du texte, ou lancez une conversation pour raconter votre parcours si vous n’avez pas de CV.",
         "Redakloop lit ce que vous ajoutez et liste les faits trouvés. Ouvrez ensuite Profil professionnel, répondez à ce qui est sous À vérifier, corrigez les faits inexacts et choisissez Terminer la relecture. Vos CV n’utilisent que les faits que vous gardez.",
+        "Quand la page devient longue, cliquez sur le nom d’une section pour la replier, ou utilisez les liens sous Éléments de parcours dans le menu pour aller droit à une section.",
       ],
       keywords: [
         "CV",

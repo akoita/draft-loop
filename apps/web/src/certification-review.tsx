@@ -199,7 +199,7 @@ export function CertificationReview({
           ? t`This list waits from your last visit, with your corrections. It stays in this browser until you add it, cancel or sign out.`
           : t`The list stays in this browser until you add it, cancel or sign out.`}
       </p>
-      <ul className="repository-list">
+      <ul className="repository-list certification-drafts">
         {drafts.map((draft, index) => (
           <li key={draft.key} className="repository-row">
             <label className="certification-choice">
