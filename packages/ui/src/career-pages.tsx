@@ -6,6 +6,7 @@ import { CareerPageTabs } from "./career-page-tabs.js";
 import { EvidenceSignpost, ProfileSignpostArea } from "./career-signposts.js";
 import { useShowEverything } from "./display-preference.js";
 import { HostEvidenceAfter, HostEvidenceBefore } from "./host-panels.js";
+import { PageSectionBar } from "./page-sections.js";
 import { ScreenHint } from "./screen-hint.js";
 
 interface CareerPageFrameProps {
@@ -54,6 +55,7 @@ function CareerPageFrame({
             </div>
           )}
           <div className="home-profile-screen">
+            <PageSectionBar />
             <ScreenHint screen={page} onOpenGuide={onOpenHome} />
             {children}
           </div>

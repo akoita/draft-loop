@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { AppSideMenu, AppTabBar } from "./app-menu.js";
 import { type AppMenuTab, menuPageFor, menuTabFor } from "./app-menu-model.js";
+import type { ApplicationSummaryView } from "./application-contract.js";
 import {
   applicationsView,
   applicationView,
@@ -12,6 +13,7 @@ import {
   settingsView,
   type WorkspaceView,
 } from "./home-model.js";
+import { menuApplicationsOf } from "./menu-applications.js";
 
 const noop = () => undefined;
 const onOpen = {
@@ -60,6 +62,56 @@ describe("AppSideMenu", () => {
       renderToStaticMarkup(<AppSideMenu view={view} onOpen={onOpen} />);
     expect(menu(applicationView("a1", "Backend Engineer"))).toContain("app-menu-tight");
     expect(menu(homeView)).not.toContain("app-menu-tight");
+  });
+});
+
+const application = (id: string, updatedAt: string, archived = false): ApplicationSummaryView => ({
+  id,
+  name: `Application ${id}`,
+  isDefault: false,
+  status: "drafting",
+  briefCount: 1,
+  runCount: 1,
+  jobSourceKind: "pasted-text",
+  exportCount: 0,
+  latestRunId: null,
+  nameChosen: true,
+  suggestedName: null,
+  modelProfiles: null,
+  createdAt: updatedAt,
+  updatedAt,
+  archivedAt: archived ? updatedAt : null,
+});
+const day = (number: number) => `2026-10-${String(number).padStart(2, "0")}T00:00:00.000Z`;
+
+describe("the applications in the menu", () => {
+  const many = Array.from({ length: 9 }, (_, index) => application(`a${index}`, day(index + 1)));
+
+  it("lists the latest few and counts all but the archived", () => {
+    const listed = menuApplicationsOf([...many, application("old", day(20), true)], null);
+    expect(listed.shown.map(({ id }) => id)).toEqual(["a8", "a7", "a6", "a5", "a4"]);
+    expect(listed.total).toBe(9);
+  });
+
+  it("always lists the open one", () => {
+    expect(menuApplicationsOf(many, "a0").shown.at(-1)?.id).toBe("a0");
+    expect(menuApplicationsOf(many, "a8").shown).toHaveLength(5);
+  });
+
+  it("links to the full page only when some are left out", () => {
+    const menu = (applications: readonly ApplicationSummaryView[]) =>
+      renderToStaticMarkup(
+        <AppSideMenu
+          view={homeView}
+          onOpen={onOpen}
+          applications={menuApplicationsOf(applications, null)}
+          onOpenApplication={noop}
+        />,
+      );
+    expect(menu(many)).toContain("All 9 applications");
+    expect(menu(many)).toContain('aria-label="Recent applications" aria-expanded="true"');
+    expect(menu(many.slice(0, 3))).not.toContain("All 3 applications");
+    expect(menu([])).not.toContain("Recent applications");
   });
 });
 

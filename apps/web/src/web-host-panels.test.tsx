@@ -32,9 +32,9 @@ describe("the web's host panels", () => {
       webHostPanels(unusedClient, "sign-in", undefined).evidenceAfter?.({ revision: 0 }),
     );
 
-    expect(owner).toContain(">Work journal</h2>");
+    expect(owner).toContain(">Work journal</span>");
     expect(owner).not.toContain("Accept notes from agents");
-    expect(signIn).toContain(">Work journal</h2>");
+    expect(signIn).toContain(">Work journal</span>");
     expect(webHostPanels(unusedClient, "sign-in", undefined).homeEvidence).toBeDefined();
   });
 
@@ -42,7 +42,7 @@ describe("the web's host panels", () => {
     const panels = webHostPanels(unusedClient, "sign-in", undefined);
     const signIn = renderToStaticMarkup(panels.evidenceAfter?.({ revision: 0 }));
 
-    expect(signIn).toContain(">Career interview</h2>");
+    expect(signIn).toContain(">Career interview</span>");
     expect(signIn).toContain("Start a conversation");
     expect(panels.careerConversation).toBe(true);
     expect(webHostPanels(unusedClient, "owner", undefined).careerConversation).toBe(true);
@@ -52,8 +52,8 @@ describe("the web's host panels", () => {
     const owner = renderToStaticMarkup(
       webHostPanels(unusedClient, "owner", undefined).evidenceAfter?.({ revision: 0 }),
     );
-    const interview = owner.indexOf(">Career interview</h2>");
-    const journal = owner.indexOf(">Work journal</h2>");
+    const interview = owner.indexOf(">Career interview</span>");
+    const journal = owner.indexOf(">Work journal</span>");
     const advanced = renderToStaticMarkup(
       webHostPanels(unusedClient, "owner", undefined).evidenceAdvanced?.({
         revision: 0,

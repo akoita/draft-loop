@@ -1828,23 +1828,21 @@ button.small:where(:not(.shared-screens *), .app-menu-host *) {
 }
 
 /* The Career evidence page's panels: one size of text, and the files as a plain list. */
-.career-page .host-panel > h2 {
+.career-page .host-panel > h2:not(.page-section-title) {
   margin: 0;
   font-size: var(--text-base);
 }
 
+.career-page .page-section-body > p,
 .career-page .host-panel > p {
   margin: var(--space-1) 0 0;
   color: var(--text-2);
   font-size: var(--text-sm);
 }
 
+.career-page .page-section-body > .button,
 .career-page .host-panel > .button {
   margin-top: var(--space-3);
-}
-
-.career-page .evidence-documents > h2 {
-  font-size: var(--text-lg);
 }
 
 .career-page .evidence-files {
@@ -3682,6 +3680,22 @@ dialog.review-share .review-share-close {
   margin-left: var(--space-2);
   color: var(--teal-bright);
   text-decoration: underline;
+}
+
+/* A folder can hold many certificates: they scroll in their own box, with Add right below it. */
+.certification-drafts {
+  max-height: min(33rem, 50vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: var(--space-2);
+}
+
+@media print {
+  .certification-drafts,
+  .evidence-files {
+    max-height: none;
+    overflow: visible;
+  }
 }
 
 /* Long lists end far below: adding stays in reach while the person checks. */
