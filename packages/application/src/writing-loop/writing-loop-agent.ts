@@ -44,6 +44,7 @@ import {
   lineReaderPrompt,
   readLineReading,
 } from "./line-reader.js";
+import { foundCitationsEnabled } from "./setting.js";
 import { writerBrief, writerOutputName, writerTurnInstructions } from "./writer-brief.js";
 import {
   maximumRevisionTurns,
@@ -294,6 +295,7 @@ export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies
         evidence: evidence.passages,
         maxTurns: evidence.draft === undefined ? maximumWritingTurns : maximumRevisionTurns,
         ...(evidence.draft === undefined ? {} : { draft: evidence.draft }),
+        citeFound: foundCitationsEnabled(),
         write: async ({ turn, turnsLeft, draft, notes }) => {
           const response = await send({
             ...common,

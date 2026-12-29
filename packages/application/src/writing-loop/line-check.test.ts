@@ -47,10 +47,29 @@ describe("line check", () => {
       refused: [],
       questions: [],
       headings: ["h1"],
+      found: [],
     });
     const other = underHeading({ text: "Moved the invoices at Contoso.", sources: ["p1"] });
     expect(other.headings).toEqual([]);
     expect(other.questions).toMatchObject([{ kind: "name", value: "Contoso" }]);
+    expect(other.found).toEqual([]);
+  });
+
+  it("finds the passage a line forgot to cite, without borrowing from another job", () => {
+    const twoJobs = createLineCheck([
+      { id: "h1", text: "### Northwind — Billing Lead" },
+      { id: "p1", text: "Moved the invoices to the new system.", under: ["h1"] },
+      { id: "p2", text: "The move cut errors by 40% with Kafka.", under: ["h1"] },
+      { id: "h2", text: "### Contoso — Analyst" },
+      { id: "p3", text: "Cut costs by 15% and 25% with Spark.", under: ["h2"] },
+      { id: "p4", text: "Later cut them by 25% again.", under: ["h2"] },
+    ]);
+    const found = (text: string) => twoJobs({ text, sources: ["p1"] }).found;
+    expect(found("Moved the invoices with Kafka, with 40% fewer errors.")).toEqual(["p2"]);
+    // The only passage with this figure; the reader then judges what it speaks of.
+    expect(found("Moved the invoices and cut costs by 15%.")).toEqual(["p3"]);
+    expect(found("Moved the invoices and cut costs by 25%.")).toEqual([]);
+    expect(found("Moved the invoices with Spark.")).toEqual([]);
   });
 
   it("refuses a line that cites no passage", () => {

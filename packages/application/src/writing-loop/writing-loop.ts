@@ -3,6 +3,7 @@ import {
   type CvDraft,
   type CvLine,
   emptyDraft,
+  type LineEdit,
   type RefusedLine,
   type WriterEdits,
   withEdit,
@@ -88,10 +89,25 @@ export async function runWritingLoop(
     readonly maxTurns?: number;
     /** The CV a revision starts from; its lines were checked when they were written. */
     readonly draft?: CvDraft;
+    /** Add the citation a line most likely forgot, for the reader to judge; off by default. */
+    readonly citeFound?: boolean;
   },
 ): Promise<WritingLoopResult> {
   const check = createLineCheck(input.evidence);
   const passages = new Map(input.evidence.map((passage) => [passage.id, passage]));
+  /** Checks a line, with the passages it most likely forgot to cite when the run adds them. */
+  const checkSources = (written: LineEdit) => {
+    const first = check(written);
+    if (input.citeFound !== true || first.found.length === 0) return { sent: written, ...first };
+    const sent = { ...written, sources: [...written.sources, ...first.found] };
+    const again = check(sent);
+    const added: LineReason = {
+      kind: "meaning",
+      value: written.text,
+      message: `A program added ${first.found.join(", ")} to the sources because it states a part of the line: decide whether it speaks of the same thing.`,
+    };
+    return { sent, ...again, questions: [...again.questions, added] };
+  };
   const maxTurns = input.maxTurns ?? maximumWritingTurns;
   let draft = input.draft ?? emptyDraft;
   let notes = input.draft === undefined ? [] : input.review(draft);
@@ -121,8 +137,8 @@ export async function runWritingLoop(
     const sections = new Set(draft.sections.map(({ id }) => id));
     // The last edit of a line wins when one turn sends it twice.
     const lines = [...new Map(edits.lines.map((edit) => [edit.id, edit])).values()];
-    const checked = lines.map((sent) => {
-      const { refused, questions, headings } = check(sent);
+    const checked = lines.map((written) => {
+      const { sent, refused, questions, headings } = checkSources(written);
       // A line cites the heading its employer or dates come from, whether or not the writer did.
       const edit =
         headings.length === 0 ? sent : { ...sent, sources: [...sent.sources, ...headings] };

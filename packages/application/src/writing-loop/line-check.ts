@@ -34,6 +34,8 @@ export interface LineCheck {
   readonly questions: readonly LineReason[];
   /** Headings above the cited passages that state a part of the line, and which it does not cite. */
   readonly headings: readonly string[];
+  /** Passages the line most likely forgot to cite: they state a part its sources do not. */
+  readonly found: readonly string[];
 }
 
 const months = new Map(
@@ -137,12 +139,59 @@ function factsOf(passages: readonly EvidencePassage[]): EvidenceFacts {
   };
 }
 
+/** More uncited passages than this is a line without a source, not one with a citation missing. */
+const maximumFoundPassages = 3;
+
+/**
+ * The passage a missing citation most likely means: the closest to a cited one, among those under
+ * the same closest heading, or else the only passage of the evidence that states a figure or an
+ * address. Any other choice could lend one job's name or dates to a false line about another.
+ */
+function createPassageFinder(evidence: readonly EvidencePassage[]) {
+  const position = new Map(evidence.map(({ id }, index) => [id, index]));
+  const headings = new Set(evidence.flatMap(({ under = [] }) => under));
+  const underHeading = new Map<string, EvidencePassage[]>();
+  for (const passage of evidence) {
+    const heading = passage.under?.at(-1);
+    if (heading === undefined) continue;
+    const group = underHeading.get(heading);
+    if (group === undefined) underHeading.set(heading, [passage]);
+    else group.push(passage);
+  }
+  const facts = new Map<string, EvidenceFacts>();
+  const read = (passage: EvidencePassage): EvidenceFacts => {
+    const known = facts.get(passage.id) ?? factsOf([passage]);
+    facts.set(passage.id, known);
+    return known;
+  };
+  return (
+    cited: readonly EvidencePassage[],
+    holds: (facts: EvidenceFacts) => boolean,
+    /** Whether the fact is rare enough for its only passage to be meant, wherever it stands. */
+    rare: boolean,
+  ): string | undefined => {
+    let closest: { readonly id: string; readonly distance: number } | undefined;
+    for (const source of cited) {
+      const from = position.get(source.id) ?? 0;
+      for (const passage of underHeading.get(source.under?.at(-1) ?? "") ?? []) {
+        const distance = Math.abs((position.get(passage.id) ?? 0) - from);
+        if (closest !== undefined && closest.distance <= distance) continue;
+        if (holds(read(passage))) closest = { id: passage.id, distance };
+      }
+    }
+    if (closest !== undefined || !rare) return closest?.id;
+    const holding = evidence.filter((passage) => !headings.has(passage.id) && holds(read(passage)));
+    return holding.length === 1 ? holding[0]?.id : undefined;
+  };
+}
+
 /** Reads the whole evidence once; the returned check is then cheap per line. */
 export function createLineCheck(
   evidence: readonly EvidencePassage[],
 ): (line: { readonly text: string; readonly sources: readonly string[] }) => LineCheck {
   const byId = new Map(evidence.map((passage) => [passage.id, passage]));
   const everything = factsOf(evidence);
+  const find = createPassageFinder(evidence);
   return ({ text, sources }) => {
     const refused: LineReason[] = [];
     const questions: LineReason[] = [];
@@ -153,6 +202,7 @@ export function createLineCheck(
       .flatMap((id) => byId.get(id) ?? [])
       .map((passage) => ({ id: passage.id, facts: factsOf([passage]) }));
     const headings = new Set<string>();
+    const found = new Set<string>();
     if (!sources.some((id) => byId.has(id))) {
       refused.push({
         kind: "no-source",
@@ -176,6 +226,11 @@ export function createLineCheck(
         return;
       }
       if (holds(everything)) {
+        const passage =
+          kind === "counted-word"
+            ? undefined
+            : find(passages, holds, kind === "number" || kind === "address");
+        if (passage !== undefined) found.add(passage);
         questions.push({
           kind,
           value,
@@ -210,6 +265,11 @@ export function createLineCheck(
         (unaccented(name).match(/[\p{L}\p{N}]+/gu) ?? []).every((part) => facts.words.has(part)),
       );
     }
-    return { refused, questions, headings: [...headings] };
+    return {
+      refused,
+      questions,
+      headings: [...headings],
+      found: found.size > maximumFoundPassages ? [] : [...found],
+    };
   };
 }

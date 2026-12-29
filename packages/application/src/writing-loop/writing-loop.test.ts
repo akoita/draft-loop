@@ -174,4 +174,33 @@ describe("the writing loop", () => {
     );
     expect(texts).toEqual(["Wrote a Kotlin service.", "Led the billing migration."]);
   });
+
+  it("adds a forgotten citation for the reader to judge, only when asked to", async () => {
+    const twoPassages = [
+      { id: "h1", text: "### Northwind — Billing Lead" },
+      { id: "p1", text: "Moved the invoices to the new system.", under: ["h1"] },
+      { id: "p2", text: "The move cut errors by 40%.", under: ["h1"] },
+    ];
+    const text = "Moved the invoices, with 40% fewer errors.";
+    const read: LineToRead[] = [];
+    const run = (citeFound: boolean) =>
+      loop([edits([line("l1", text, ["p1"])])], {
+        evidence: twoPassages,
+        citeFound,
+        read: async (lines) => {
+          read.push(...lines);
+          return stands(lines);
+        },
+      });
+
+    const without = await run(false);
+    const added = await run(true);
+
+    expect(without.result.draft.slots[0]?.line?.sources).toEqual(["p1"]);
+    expect(added.result.draft.slots[0]?.line).toMatchObject({ text, sources: ["p1", "p2"] });
+    expect(read[1]?.passages.map(({ id }) => id)).toEqual(["h1", "p1", "p2"]);
+    expect(read[1]?.questions).toMatchObject([
+      { message: expect.stringContaining("A program added p2 to the sources") },
+    ]);
+  });
 });
