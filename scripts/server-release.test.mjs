@@ -6,6 +6,7 @@ import { afterEach, describe, test } from "node:test";
 import {
   main,
   markProduction,
+  parseChanges,
   renderServerReleaseNotes,
   SERVER_RELEASE_FILE,
   serverReleaseTitle,
@@ -16,14 +17,23 @@ const metadata = Object.freeze({
   project: "draft-loop",
   stage: "client-server-version",
   channel: "staging",
-  releaseName: "Example sprint",
   stageIssue: 1359,
   milestone: 53,
-  summary: "Hosted service, example sprint: one change.",
-  knownLimitations: "Staging only.",
+  knownLimitations: ["Staging only.", "Invite only."],
 });
 const commit = "cf33930aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const validationUrl = "https://github.com/akoita/draft-loop/actions/runs/1";
+const pull = "https://github.com/akoita/draft-loop/pull";
+const generated = [
+  "## What's Changed",
+  `* feat(evidence): read certificates in PDF (#10) by @someone in ${pull}/11`,
+  `* refactor: remove code nothing uses any more (#12) by @someone in ${pull}/13`,
+  `* Make addresses clickable by @someone in ${pull}/14`,
+  `* fix(ui)!: keep the focus: once (#15) (#16) by @app[bot] in ${pull}/17`,
+  `* feat: import a folder of certificates by @someone in ${pull}/18`,
+  "",
+  "**Full Changelog**: https://github.com/akoita/draft-loop/compare/server-v0.4.9...server-v0.5.0",
+].join("\n");
 
 const temporaryDirectories = [];
 afterEach(() => {
@@ -43,11 +53,33 @@ describe("server release metadata", () => {
     assert.deepEqual(validateServerReleaseMetadata(own), []);
   });
 
+  test("the repository's own file holds no text about one release, which would pile up", () => {
+    const own = JSON.parse(readFileSync(SERVER_RELEASE_FILE, "utf8"));
+    assert.deepEqual(Object.keys(own).sort(), Object.keys(metadata).sort());
+  });
+
+  test("still reads a tag whose file has a summary and its limitations as one string", () => {
+    const old = { ...metadata, releaseName: "Old", summary: "Old text.", knownLimitations: "One." };
+    assert.deepEqual(validateServerReleaseMetadata(old), []);
+    const notes = renderServerReleaseNotes(old, { tag: "server-v0.5.0", commit, validationUrl });
+    assert.match(notes, /^- One\.$/m);
+    assert.doesNotMatch(notes, /Old text/);
+  });
+
   test("names every missing or malformed field", () => {
-    assert.deepEqual(validateServerReleaseMetadata({ ...metadata, summary: " ", milestone: 0 }), [
-      "summary must be a non-empty string",
-      "milestone must be a positive integer",
-    ]);
+    assert.deepEqual(
+      validateServerReleaseMetadata({
+        ...metadata,
+        stage: " ",
+        milestone: 0,
+        knownLimitations: [""],
+      }),
+      [
+        "stage must be a non-empty string",
+        "milestone must be a positive integer",
+        "knownLimitations must be a list of non-empty strings",
+      ],
+    );
     assert.deepEqual(validateServerReleaseMetadata([]), [
       "server-release.json must contain a JSON object",
     ]);
@@ -56,43 +88,100 @@ describe("server release metadata", () => {
   test("refuses cloud identifiers and email addresses in public notes", () => {
     const problems = validateServerReleaseMetadata({
       ...metadata,
-      summary: "Deployed by the draft-loop-iac workflow to api-abc.a.run.app.",
-      knownLimitations: "Ask someone@example.com.",
+      stage: "Deployed by the draft-loop-iac workflow to api-abc.a.run.app.",
+      knownLimitations: ["Ask someone@example.com."],
     });
     assert.deepEqual(problems, [
-      "summary names the private infrastructure repository",
-      "summary names a Cloud Run address",
+      "stage names the private infrastructure repository",
+      "stage names a Cloud Run address",
       "knownLimitations names an email address",
     ]);
   });
 });
 
 describe("server release notes", () => {
-  test("titles the release as the hosted service", () => {
-    assert.equal(
-      serverReleaseTitle(metadata, "server-v0.5.0"),
-      "Hosted service: Example sprint server-v0.5.0",
+  test("reads each pull request's words, group and link", () => {
+    assert.deepEqual(
+      parseChanges(generated).map(({ group, text, number }) => [group, text, number]),
+      [
+        ["New", "Read certificates in PDF", "11"],
+        ["Behind the scenes", "Remove code nothing uses any more", "13"],
+        ["Improved", "Make addresses clickable", "14"],
+        ["Fixed", "Keep the focus: once", "17"],
+        ["New", "Import a folder of certificates", "18"],
+      ],
     );
-    assert.throws(() => serverReleaseTitle(metadata, "v0.5.0"), /not server-vX\.Y\.Z/);
   });
 
-  test("renders the desktop releases' layout", () => {
+  test("titles the release after its own changes", () => {
+    const tag = "server-v0.5.0";
     assert.equal(
-      renderServerReleaseNotes(metadata, { tag: "server-v0.5.0", commit, validationUrl }),
+      serverReleaseTitle(tag, generated),
+      "Hosted service server-v0.5.0: Import a folder of certificates (and 3 more)",
+    );
+    assert.equal(
+      serverReleaseTitle(tag, `* docs: explain by @someone in ${pull}/1`),
+      "Hosted service server-v0.5.0: maintenance",
+    );
+    assert.equal(serverReleaseTitle(tag), "Hosted service server-v0.5.0");
+    assert.throws(() => serverReleaseTitle("v0.5.0"), /not server-vX\.Y\.Z/);
+  });
+
+  test("renders what changed, grouped, before the release's facts", () => {
+    const tag = "server-v0.5.0";
+    const facts = [
+      "## About this release",
+      "",
+      "Channel: staging",
+      `Source commit: ${commit}`,
+      `Validation: ${validationUrl} (CI on the source commit); the synthetic smoke passed on staging.`,
+      "Roadmap stage: client-server-version (https://github.com/akoita/draft-loop/issues/1359)",
+      "Milestone: https://github.com/akoita/draft-loop/milestone/53",
+      "SBOM: CycloneDX JSON is attached to the release.",
+      "",
+      "<details>",
+      "<summary>Known limitations</summary>",
+      "",
+      "- Staging only.",
+      "- Invite only.",
+      "",
+      "</details>",
+      "",
+    ];
+    assert.equal(
+      renderServerReleaseNotes(metadata, { tag, commit, validationUrl, generated }),
       [
-        "Roadmap stage: client-server-version",
-        "Channel: staging",
-        `Source commit: ${commit}`,
+        "## What changed",
         "",
-        `Validation: ${validationUrl} (CI on the source commit); the synthetic smoke passed on staging.`,
-        "Stage issue: https://github.com/akoita/draft-loop/issues/1359",
-        "Milestone: https://github.com/akoita/draft-loop/milestone/53",
-        "SBOM: CycloneDX JSON is attached to the release.",
-        "Hosted service, example sprint: one change.",
+        "### New",
         "",
-        "Known limitations: Staging only.",
+        `- Read certificates in PDF ([#11](${pull}/11))`,
+        `- Import a folder of certificates ([#18](${pull}/18))`,
         "",
+        "### Improved",
+        "",
+        `- Make addresses clickable ([#14](${pull}/14))`,
+        "",
+        "### Fixed",
+        "",
+        `- Keep the focus: once ([#17](${pull}/17))`,
+        "",
+        "<details>",
+        "<summary>Behind the scenes (1)</summary>",
+        "",
+        `- Remove code nothing uses any more ([#13](${pull}/13))`,
+        "",
+        "</details>",
+        "",
+        "[Every commit in this release](https://github.com/akoita/draft-loop/compare/server-v0.4.9...server-v0.5.0)",
+        "",
+        ...facts,
       ].join("\n"),
+    );
+    // Without GitHub's list, the workflow can append that list itself.
+    assert.equal(
+      renderServerReleaseNotes(metadata, { tag, commit, validationUrl }),
+      facts.join("\n"),
     );
   });
 
@@ -128,13 +217,21 @@ describe("server release command", () => {
     const file = join(directory, "metadata.json");
     const notes = join(directory, "notes.md");
     writeFileSync(file, JSON.stringify(metadata), "utf8");
+    const changes = join(directory, "changes.md");
+    writeFileSync(changes, generated, "utf8");
     const args = ["--tag", "server-v0.5.0", "--commit", commit, "--validation", validationUrl];
-    assert.equal(main(["notes", ...args, "--metadata", file, "--output", notes]), 0);
-    assert.match(readFileSync(notes, "utf8"), /^Roadmap stage: client-server-version\n/);
+    assert.equal(
+      main(["notes", ...args, "--changes", changes, "--metadata", file, "--output", notes]),
+      0,
+    );
+    assert.match(readFileSync(notes, "utf8"), /^## What changed\n/);
 
     const stdout = capture();
-    assert.equal(main(["title", "--tag", "server-v0.5.0", "--metadata", file], { stdout }), 0);
-    assert.equal(stdout.text(), "Hosted service: Example sprint server-v0.5.0\n");
+    assert.equal(main(["title", "--tag", "server-v0.5.0", "--changes", changes], { stdout }), 0);
+    assert.equal(
+      stdout.text(),
+      "Hosted service server-v0.5.0: Import a folder of certificates (and 3 more)\n",
+    );
 
     const stderr = capture();
     writeFileSync(file, JSON.stringify({ ...metadata, stageIssue: "x" }), "utf8");

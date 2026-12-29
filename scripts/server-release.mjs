@@ -4,13 +4,15 @@ import process from "node:process";
 import { pathToFileURL } from "node:url";
 
 // Notes for a server-vX.Y.Z GitHub Release (ADR 0011, D2). The infrastructure repository's
-// release workflow renders them with this script once the staging smoke passes, so the words
-// live here, in `server-release.json`, and the cloud identifiers stay over there.
+// release workflow renders them with this script once the staging smoke passes. What changed
+// comes from the titles of the pull requests merged since the previous server tag, so nobody
+// writes it by hand and it never carries over to the next release. `server-release.json` holds
+// only the facts that outlive one release.
 export const SERVER_RELEASE_FILE = "server-release.json";
 const REPOSITORY_URL = "https://github.com/akoita/draft-loop";
 const TAG_PATTERN = /^server-v\d+\.\d+\.\d+$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-const TEXT_FIELDS = ["stage", "channel", "releaseName", "summary", "knownLimitations"];
+const TEXT_FIELDS = ["stage", "channel"];
 const NUMBER_FIELDS = ["stageIssue", "milestone"];
 
 // The notes are public: none of these may appear in them (AGENTS.md, Data, privacy, and model rules).
@@ -46,13 +48,30 @@ export function validateServerReleaseMetadata(metadata) {
       problems.push(`${field} must be a positive integer`);
     }
   }
-  for (const field of TEXT_FIELDS) {
-    if (typeof metadata[field] !== "string") continue;
+  const limitations = knownLimitations(metadata);
+  if (
+    limitations.length === 0 ||
+    limitations.some((item) => typeof item !== "string" || item.trim() === "")
+  ) {
+    problems.push("knownLimitations must be a list of non-empty strings");
+  }
+  const texts = [
+    ...TEXT_FIELDS.map((field) => [field, metadata[field]]),
+    ["knownLimitations", limitations.join("\n")],
+  ];
+  for (const [field, text] of texts) {
+    if (typeof text !== "string") continue;
     for (const [pattern, label] of FORBIDDEN_TEXT) {
-      if (pattern.test(metadata[field])) problems.push(`${field} names ${label}`);
+      if (pattern.test(text)) problems.push(`${field} names ${label}`);
     }
   }
   return problems;
+}
+
+/** The limitations as a list. A tag older than the list form holds them as one string. */
+function knownLimitations({ knownLimitations: value }) {
+  if (typeof value === "string") return [value];
+  return Array.isArray(value) ? value : [];
 }
 
 function requireValid(metadata) {
@@ -66,13 +85,81 @@ function requireTag(tag) {
   return tag;
 }
 
-/** The release title, marked as the hosted service so it never reads as a desktop release. */
-export function serverReleaseTitle(metadata, tag) {
-  return `Hosted service: ${requireValid(metadata).releaseName} ${requireTag(tag)}`;
+const MAINTENANCE = "Behind the scenes";
+const GROUPS = ["New", "Improved", "Fixed", MAINTENANCE];
+const GROUP_OF_TYPE = new Map([
+  ["feat", "New"],
+  ["perf", "Improved"],
+  ["fix", "Fixed"],
+  ...["build", "chore", "ci", "docs", "refactor", "revert", "style", "test"].map((type) => [
+    type,
+    MAINTENANCE,
+  ]),
+]);
+
+/**
+ * Reads the pull requests out of GitHub's generated "What's Changed" text. A title without a
+ * known conventional-commit type counts as an improvement.
+ */
+export function parseChanges(generated) {
+  const changes = [];
+  for (const line of generated.split(/\r?\n/)) {
+    const entry = /^\* (.+) by @\S+ in (https:\/\/github\.com\/\S+\/pull\/(\d+))$/.exec(line);
+    if (entry === null) continue;
+    const [, title, url, number] = entry;
+    const typed = /^([a-z]+)(?:\([^)]*\))?!?:\s+(.+)$/.exec(title);
+    const group = typed === null ? undefined : GROUP_OF_TYPE.get(typed[1]);
+    const words = (group === undefined ? title : typed[2]).replace(/(?:\s+\(#\d+\))+$/, "");
+    changes.push({
+      group: group ?? "Improved",
+      text: words.charAt(0).toUpperCase() + words.slice(1),
+      number,
+      url,
+    });
+  }
+  return changes;
 }
 
-/** The notes above GitHub's generated "What's Changed", in the desktop releases' layout. */
-export function renderServerReleaseNotes(metadata, { tag, commit, validationUrl }) {
+/** The release title: the hosted service, the tag, and the last merged change of the first group. */
+export function serverReleaseTitle(tag, generated = "") {
+  const name = `Hosted service ${requireTag(tag)}`;
+  const changes = parseChanges(generated);
+  if (changes.length === 0) return name;
+  const visible = changes.filter(({ group }) => group !== MAINTENANCE);
+  if (visible.length === 0) return `${name}: maintenance`;
+  const first = GROUPS.find((name) => visible.some(({ group }) => group === name));
+  const lead = visible.findLast(({ group }) => group === first);
+  const others = visible.length - 1;
+  const more = others === 0 ? "" : ` (and ${others} more)`;
+  return `${name}: ${lead.text}${more}`;
+}
+
+function folded(summary, lines) {
+  return ["<details>", `<summary>${summary}</summary>`, "", ...lines, "", "</details>", ""];
+}
+
+function renderChanges(generated) {
+  const changes = parseChanges(generated);
+  const lines = ["## What changed", ""];
+  if (changes.length === 0) lines.push("No pull request since the previous server release.", "");
+  for (const group of GROUPS) {
+    const items = changes
+      .filter((change) => change.group === group)
+      .map(({ text, number, url }) => `- ${text} ([#${number}](${url}))`);
+    if (items.length === 0) continue;
+    if (group === MAINTENANCE) lines.push(...folded(`${group} (${items.length})`, items));
+    else lines.push(`### ${group}`, "", ...items, "");
+  }
+  const comparison = /^\*\*Full Changelog\*\*: (\S+)$/m.exec(generated);
+  if (comparison !== null) lines.push(`[Every commit in this release](${comparison[1]})`, "");
+  return lines;
+}
+
+/**
+ * The release notes: what changed first, then the release's facts. `generated` is GitHub's
+ * "What's Changed" text since the previous server tag; without it the notes hold the facts only.
+ */
+export function renderServerReleaseNotes(metadata, { tag, commit, validationUrl, generated }) {
   requireValid(metadata);
   requireTag(tag);
   if (!/^[0-9a-f]{40}$/.test(commit ?? "")) {
@@ -82,19 +169,22 @@ export function renderServerReleaseNotes(metadata, { tag, commit, validationUrl 
     throw new ServerReleaseError("the validation link must be a CI run of the public repository");
   }
   const lines = [
-    `Roadmap stage: ${metadata.stage}`,
+    ...(generated === undefined ? [] : renderChanges(generated)),
+    "## About this release",
+    "",
     `Channel: ${metadata.channel}`,
     `Source commit: ${commit}`,
-    "",
     `Validation: ${validationUrl} (CI on the source commit); the synthetic smoke passed on staging.`,
-    `Stage issue: ${REPOSITORY_URL}/issues/${metadata.stageIssue}`,
+    `Roadmap stage: ${metadata.stage} (${REPOSITORY_URL}/issues/${metadata.stageIssue})`,
     `Milestone: ${REPOSITORY_URL}/milestone/${metadata.milestone}`,
     "SBOM: CycloneDX JSON is attached to the release.",
-    metadata.summary.trim(),
     "",
-    `Known limitations: ${metadata.knownLimitations.trim()}`,
+    ...folded(
+      "Known limitations",
+      knownLimitations(metadata).map((item) => `- ${item.trim()}`),
+    ),
   ];
-  return `${lines.join("\n")}\n`;
+  return lines.join("\n");
 }
 
 /** Adds the production line after the channel line; a body that already has one is unchanged. */
@@ -129,6 +219,15 @@ function readMetadata(options) {
   }
 }
 
+function readGenerated({ changes }) {
+  if (changes === undefined) return undefined;
+  try {
+    return readFileSync(changes, "utf8");
+  } catch (error) {
+    throw new ServerReleaseError(`cannot read ${changes}: ${error.message}`);
+  }
+}
+
 function output(text, options, stdout) {
   if (options.output) writeFileSync(options.output, text, "utf8");
   else stdout.write(text);
@@ -136,9 +235,11 @@ function output(text, options, stdout) {
 
 const USAGE = `Usage:
   server-release.mjs check [--metadata file]
-  server-release.mjs title --tag server-vX.Y.Z [--metadata file]
-  server-release.mjs notes --tag server-vX.Y.Z --commit sha --validation url [--metadata file] [--output file]
+  server-release.mjs title --tag server-vX.Y.Z [--changes file]
+  server-release.mjs notes --tag server-vX.Y.Z --commit sha --validation url [--changes file] [--metadata file] [--output file]
   server-release.mjs production --body file --date YYYY-MM-DD [--output file]
+
+--changes is GitHub's generated release notes since the previous server tag.
 `;
 
 export function main(args, { stdout = process.stdout, stderr = process.stderr } = {}) {
@@ -149,12 +250,13 @@ export function main(args, { stdout = process.stdout, stderr = process.stderr } 
       requireValid(readMetadata(options));
       stdout.write(`${options.metadata ?? SERVER_RELEASE_FILE} is valid.\n`);
     } else if (command === "title") {
-      stdout.write(`${serverReleaseTitle(readMetadata(options), options.tag)}\n`);
+      stdout.write(`${serverReleaseTitle(options.tag, readGenerated(options))}\n`);
     } else if (command === "notes") {
       const notes = renderServerReleaseNotes(readMetadata(options), {
         tag: options.tag,
         commit: options.commit,
         validationUrl: options.validation,
+        generated: readGenerated(options),
       });
       output(notes, options, stdout);
     } else if (command === "production") {
