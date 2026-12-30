@@ -116,7 +116,8 @@ export function AgentSetup({
   const active = tokens === undefined ? undefined : activeAgentTokens(tokens);
   const connected = (
     <ConnectedAgents
-      tokens={available ? (active ?? []) : undefined}
+      // Unread tokens stay unread: an empty list would say that no agent is connected.
+      tokens={available ? active : undefined}
       assistants={assistants}
       onRevoke={onRevoke}
       {...(onSetAssistantLimit === undefined ? {} : { onSetLimit: onSetAssistantLimit })}

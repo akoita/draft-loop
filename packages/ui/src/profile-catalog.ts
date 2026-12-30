@@ -16,6 +16,25 @@ export interface SavedCanonicalCandidateProfileSummary {
   readonly updatedAt: string;
   /** The latest reviewed version, when any version was reviewed. */
   readonly reviewedVersion?: number;
+  /** Every saved version, oldest first. */
+  readonly versions: readonly ProfileVersionEntry[];
+}
+
+/** One saved version, as the version history lists it. */
+export interface ProfileVersionEntry {
+  readonly version: number;
+  readonly status: "draft" | "reviewed";
+}
+
+/** The versions a summary listed, plus the one just read when it was saved since. */
+export function profileVersionsWith(
+  versions: readonly ProfileVersionEntry[],
+  read: ProfileVersionEntry,
+): readonly ProfileVersionEntry[] {
+  return [
+    ...versions.filter(({ version }) => version < read.version),
+    { version: read.version, status: read.status },
+  ];
 }
 
 export interface ReviewedCanonicalCandidateProfileCatalogResult {
@@ -111,6 +130,7 @@ export function savedProfileSummaries(
           status: latest.status,
           updatedAt: latest.updatedAt,
           ...(reviewed === undefined ? {} : { reviewedVersion: reviewed.version }),
+          versions: history.map(({ version, status }) => ({ version, status })),
         },
       ];
     })

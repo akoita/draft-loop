@@ -21,6 +21,8 @@ import type { HostProfileCapabilities } from "./native.js";
 import {
   defaultProfileToAutoload,
   findReviewedCanonicalCandidateProfileChoice,
+  type ProfileVersionEntry,
+  profileVersionsWith,
   type ReviewedCanonicalCandidateProfileSummary,
   reviewedCanonicalCandidateProfileChoice,
   type SavedCanonicalCandidateProfileSummary,
@@ -261,7 +263,7 @@ export function profileSourceReuseSummary(reused: number, extracted: number): st
 }
 
 function latestVersionOf(
-  history: readonly CanonicalCandidateProfileRecordResult[],
+  history: readonly ProfileVersionEntry[],
   record: CanonicalCandidateProfileRecordResult | null,
 ): number | null {
   return history.at(-1)?.version ?? record?.version ?? null;
@@ -704,7 +706,11 @@ export function ProfileWorkspace({
   const [showIssuesRequest, setShowIssuesRequest] = useState(0);
   const [profileId, setProfileId] = useState("");
   const [loadedProfileId, setLoadedProfileId] = useState<string | null>(null);
-  const [history, setHistory] = useState<readonly CanonicalCandidateProfileRecordResult[]>([]);
+  // What the page knows about the saved profile. Until it is "known" the page never says that there
+  // is none, nor offers to generate one.
+  const [opening, setOpening] = useState<"reading" | "failed" | "known">("reading");
+  const retryOpeningRef = useRef<() => void>(() => undefined);
+  const [history, setHistory] = useState<readonly ProfileVersionEntry[]>([]);
   const [record, setRecord] = useState<CanonicalCandidateProfileRecordResult | null>(null);
   const [draftFacts, setDraftFacts] = useState<readonly CanonicalCandidateProfileFactResult[]>([]);
   const [draftIssues, setDraftIssues] = useState<readonly CanonicalCandidateProfileIssueResult[]>(
@@ -852,6 +858,7 @@ export function ProfileWorkspace({
     autoloadedWorkspaceRef.current = null;
     setProfileId("");
     setLoadedProfileId(null);
+    setOpening("reading");
     setHistory([]);
     setRecord(null);
     setDraftFacts([]);
@@ -926,7 +933,17 @@ export function ProfileWorkspace({
         setSavedSummariesWorkspaceId(workspaceId);
       })
       .catch(() => {
-        // Saved profiles are a convenience; loading by name still works.
+        if (!active || request !== summariesRequestRef.current || epoch !== catalogEpochRef.current)
+          return;
+        // Once the page has opened, a missed refresh only leaves the pickers as they were.
+        if (autoloadedWorkspaceRef.current === workspaceId) return;
+        retryOpeningRef.current = () => {
+          setErrorMessage(null);
+          setOpening("reading");
+          setCatalogEpoch((current) => current + 1);
+        };
+        setOpening((current) => (current === "reading" ? "failed" : current));
+        setErrorMessage(t`Your profile could not be loaded.`);
       });
     return () => {
       active = false;
@@ -939,7 +956,8 @@ export function ProfileWorkspace({
     if (busy) return;
     autoloadedWorkspaceRef.current = workspaceId;
     const candidate = defaultProfileToAutoload(savedSummaries, profileId, loadedProfileId);
-    if (candidate !== undefined) loadSavedProfileRef.current?.(candidate);
+    if (candidate === undefined) setOpening("known");
+    else loadSavedProfileRef.current?.(candidate);
   }, [savedSummaries, savedSummariesWorkspaceId, workspaceId, busy, profileId, loadedProfileId]);
 
   // The simple path rebuilds the profile on its own once the person agreed to send (#3599).
@@ -950,6 +968,7 @@ export function ProfileWorkspace({
     {
       enabled:
         redakloopDecides(displayPreference.mode, "profile-build") &&
+        opening === "known" &&
         !busy &&
         !fixtureMode &&
         isCanonicalCandidateProfileId(generationProfileId),
@@ -976,6 +995,7 @@ export function ProfileWorkspace({
   };
 
   const applyRecord = (nextRecord: CanonicalCandidateProfileRecordResult): void => {
+    setOpening("known");
     setRecord(nextRecord);
     setDraftFacts(nextRecord.facts);
     setDraftIssues(nextRecord.issues);
@@ -1013,6 +1033,7 @@ export function ProfileWorkspace({
     setHistory(listing.versions);
     const targetVersion = version ?? listing.versions.at(-1)?.version;
     if (targetVersion === undefined) {
+      setOpening("known");
       setLoadedProfileId(id);
       setRecord(null);
       setDraftFacts([]);
@@ -1041,7 +1062,8 @@ export function ProfileWorkspace({
     setCatalogChoice(choice);
     setProfileId(summary.profileId);
     setProviderTransmissionApproved(false);
-    setStatusMessage(t`Loading the selected reviewed profile locally…`);
+    setStatusMessage("");
+    setOpening("reading");
     setErrorMessage(null);
     setLoadedProfileId(null);
     setHistory([]);
@@ -1088,6 +1110,8 @@ export function ProfileWorkspace({
       setDraftIssues([]);
       onSelectionChange(null);
       setStatusMessage("");
+      retryOpeningRef.current = () => void selectReviewedProfile(choice);
+      setOpening("failed");
       setErrorMessage(
         t`Could not load that reviewed profile version. Choose it again or load by name.`,
       );
@@ -1108,7 +1132,8 @@ export function ProfileWorkspace({
     setCatalogChoice("");
     setProfileId(id);
     setProviderTransmissionApproved(false);
-    setStatusMessage(t`Loading the saved profile locally…`);
+    setStatusMessage("");
+    setOpening("reading");
     setErrorMessage(null);
     setLoadedProfileId(null);
     setHistory([]);
@@ -1119,26 +1144,18 @@ export function ProfileWorkspace({
     setBusy(true);
     void (async () => {
       try {
-        const listing = await capabilities.listCanonicalCandidateProfileVersions(id);
-        if (!current()) return;
-        const targetVersion = listing.versions.at(-1)?.version;
-        if (
-          listing.workspaceId !== selectedWorkspaceId ||
-          listing.profileId !== id ||
-          targetVersion === undefined
-        ) {
-          throw new Error("saved profile mismatch");
-        }
-        const loaded = await capabilities.getCanonicalCandidateProfile(id, targetVersion);
+        // The latest version alone: the summary already names the earlier ones, and reading every
+        // version again would send all their facts.
+        const loaded = await capabilities.getCanonicalCandidateProfile(id);
         if (!current()) return;
         if (
           loaded.workspaceId !== selectedWorkspaceId ||
           loaded.profileId !== id ||
-          loaded.version !== targetVersion
+          loaded.version < summary.latestVersion
         ) {
           throw new Error("saved profile mismatch");
         }
-        setHistory(listing.versions);
+        setHistory(profileVersionsWith(summary.versions, loaded));
         setLoadedProfileId(id);
         applyRecord(loaded);
         // Opening a saved profile is not news: the status line stays for what the person did.
@@ -1152,7 +1169,9 @@ export function ProfileWorkspace({
         setDraftIssues([]);
         onSelectionChange(null);
         setStatusMessage("");
-        setErrorMessage(t`Could not load that saved profile. Choose it again or load by name.`);
+        retryOpeningRef.current = () => loadSavedProfile(summary);
+        setOpening("failed");
+        setErrorMessage(t`Your profile could not be loaded.`);
       } finally {
         if (current()) setBusy(false);
       }
@@ -1314,7 +1333,9 @@ export function ProfileWorkspace({
     }, t`Finishing your profile…`);
   };
 
-  const loading = busy && generationStartedAt === null && record === null;
+  const loading =
+    generationStartedAt === null && record === null && (busy || opening === "reading");
+  const unread = loading || (record === null && opening === "failed");
   const sendsFromTop = status.primaryAction === "generate" || status.primaryAction === "update";
   const generationAction = (mode: "generate" | "update") => (
     <>
@@ -1382,11 +1403,11 @@ export function ProfileWorkspace({
       <ProfileStatusSummary
         titleId="canonical-profile-title"
         status={status}
-        loading={loading}
+        known={!unread}
         // The plain view's "Ready" line says the version is in use, so the badge would repeat it.
         selected={selectedThisRecord && (showEverything || status.kind !== "ready")}
       >
-        {loading ? null : sendsFromTop ? (
+        {unread ? null : sendsFromTop ? (
           status.primaryAction === "update" ? (
             rebuildCard(t`Update profile…`)
           ) : (
@@ -1421,13 +1442,19 @@ export function ProfileWorkspace({
       ) : null}
       <div
         className={
-          busy && generationStartedAt === null ? "profile-status boot-loading" : "profile-status"
+          loading || (busy && generationStartedAt === null)
+            ? "profile-status boot-loading"
+            : "profile-status"
         }
         role="status"
         aria-live="polite"
       >
         {generationStartedAt === null ? (
-          statusText
+          loading && statusText === "" ? (
+            t`Loading your profile…`
+          ) : (
+            statusText
+          )
         ) : (
           <ProfileGenerationProgress
             startedAt={generationStartedAt}
@@ -1441,6 +1468,13 @@ export function ProfileWorkspace({
       {errorMessage === null ? null : (
         <div className="error-banner profile-error" role="alert">
           <p>{errorMessage}</p>
+          {unread && !loading ? (
+            <button
+              className="button button-outline"
+              type="button"
+              onClick={() => retryOpeningRef.current()}
+            >{t`Try again`}</button>
+          ) : null}
         </div>
       )}
       {factUsage.error === null ? null : (
@@ -1529,6 +1563,7 @@ export function ProfileWorkspace({
                       candidateProfileApprovalAfterIdChange(approved, profileId, next),
                     );
                     setProfileId(next);
+                    setOpening("known");
                     setStatusMessage("");
                     setErrorMessage(null);
                     if (loadedProfileId !== next) {
@@ -1631,7 +1666,7 @@ export function ProfileWorkspace({
             onChoose={loadVersion}
           />
           {record === null ? null : <ProfileVersionDetails record={record} history={history} />}
-          {sendsFromTop || loading
+          {sendsFromTop || unread
             ? null
             : record === null
               ? generationAction("generate")

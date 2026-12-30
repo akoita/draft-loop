@@ -334,4 +334,23 @@ describe("the career profile over HTTP", () => {
     const summaries = await profile.listCanonicalCandidateProfileSummaries(workspaceId);
     expect(summaries.map((saved) => saved.profileId).sort()).toEqual(["career", "other"]);
   });
+
+  it("reads the versions once when the catalog and the summaries are asked together", async () => {
+    const { profile, calls } = profileOver({
+      "GET /v1/workspaces/{workspaceId}/profiles": () => ({
+        versions: [profileView(1, "reviewed")],
+      }),
+    });
+    const both = () =>
+      Promise.all([
+        profile.listReviewedCanonicalCandidateProfiles(workspaceId),
+        profile.listCanonicalCandidateProfileSummaries(workspaceId),
+      ]);
+
+    await both();
+    expect(calls).toHaveLength(1);
+    // A later ask reads again, so a version saved meanwhile is never missed.
+    await both();
+    expect(calls).toHaveLength(2);
+  });
 });

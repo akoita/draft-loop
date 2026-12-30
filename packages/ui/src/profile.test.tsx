@@ -741,9 +741,6 @@ describe("desktop canonical candidate profile", () => {
     expect(html).toContain(
       "Choose a name for this profile: letters, digits, dots, dashes, or underscores. Approval",
     );
-    expect(html).toContain(
-      "Send my career evidence to the configured provider to build the profile.",
-    );
     expect(html).toContain('role="status"');
     expect(html).toContain('aria-live="polite"');
     expect(html).not.toContain("candidateKnowledgeSelection");
@@ -785,13 +782,20 @@ describe("desktop canonical candidate profile", () => {
     const markup = renderToStaticMarkup(
       <SavedProfilePicker
         summaries={[
-          { profileId: "writer", latestVersion: 3, status: "draft", updatedAt: capturedAt },
+          {
+            profileId: "writer",
+            latestVersion: 3,
+            status: "draft",
+            updatedAt: capturedAt,
+            versions: [],
+          },
           {
             profileId: "engineer",
             latestVersion: 1,
             status: "reviewed",
             updatedAt: capturedAt,
             reviewedVersion: 1,
+            versions: [],
           },
         ]}
         currentName="engineer"

@@ -8,6 +8,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { CanonicalCandidateProfileRecordResult, ProfileFreshnessResult } from "./bridge.js";
 import { type CareerEvidenceCapabilities, loadCareerEvidenceStatus } from "./career-evidence.js";
 import type { HostProfileCapabilities } from "./native.js";
+import type { ProfileVersionEntry } from "./profile-catalog.js";
 import { loadProfileFreshness } from "./profile-freshness.js";
 import type { CanonicalCandidateProfileOutcome } from "./profile-outcome.js";
 import { type ProfileStatus, profileApprovalText } from "./profile-status.js";
@@ -16,14 +17,14 @@ import { type ProfileStatus, profileApprovalText } from "./profile-status.js";
 export function ProfileStatusSummary({
   titleId,
   status,
-  loading = false,
+  known = true,
   selected = false,
   children,
 }: {
   readonly titleId: string;
   readonly status: ProfileStatus;
-  /** A saved profile is being read; the status is not known yet. */
-  readonly loading?: boolean;
+  /** False until the saved profile is read, and when reading it failed: no status is claimed. */
+  readonly known?: boolean;
   /** The loaded version is the one new applications use. */
   readonly selected?: boolean;
   readonly children?: ReactNode;
@@ -36,16 +37,18 @@ export function ProfileStatusSummary({
           <span className="state-pill state-approved">{t`Used for applications`}</span>
         ) : null}
       </div>
-      <p
-        className={`profile-status-line profile-status-${loading ? "loading" : status.kind}`}
-        data-status={loading ? "loading" : status.kind}
-      >
-        <strong className="profile-status-label">
-          <span className="sr-only">{t`Status:`} </span>
-          {loading ? t`Loading your profile…` : status.label}
-        </strong>
-        {loading ? null : <span className="profile-status-detail">{status.detail}</span>}
-      </p>
+      {known ? (
+        <p
+          className={`profile-status-line profile-status-${status.kind}`}
+          data-status={status.kind}
+        >
+          <strong className="profile-status-label">
+            <span className="sr-only">{t`Status:`} </span>
+            {status.label}
+          </strong>
+          <span className="profile-status-detail">{status.detail}</span>
+        </p>
+      ) : null}
       {children}
     </div>
   );
@@ -129,7 +132,7 @@ export function ProfileVersionDetails({
   history,
 }: {
   readonly record: CanonicalCandidateProfileRecordResult;
-  readonly history: readonly CanonicalCandidateProfileRecordResult[];
+  readonly history: readonly ProfileVersionEntry[];
 }) {
   const historical = history.length > 0 && record.version !== history.at(-1)?.version;
   return (
@@ -180,7 +183,7 @@ export function ProfileVersionHistory({
   disabled,
   onChoose,
 }: {
-  readonly history: readonly CanonicalCandidateProfileRecordResult[];
+  readonly history: readonly ProfileVersionEntry[];
   readonly version: number | null;
   readonly disabled: boolean;
   readonly onChoose: (version: number) => void;

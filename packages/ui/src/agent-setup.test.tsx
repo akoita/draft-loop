@@ -133,6 +133,12 @@ describe("AgentSetup", () => {
     expect(html).toContain("/guide/#connect-agent");
   });
 
+  it("does not say that no agent is connected before the tokens are read", () => {
+    const html = renderToStaticMarkup(<AgentSetup {...props} tokens={undefined} />);
+    expect(html).toContain("Connect an agent");
+    expect(html).not.toContain("No agent is connected yet");
+  });
+
   it("offers each scope with the journal ticked, and lists a token's scopes", () => {
     const html = renderToStaticMarkup(
       <AgentSetup

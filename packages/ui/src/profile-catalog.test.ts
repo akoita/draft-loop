@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   defaultProfileToAutoload,
+  profileVersionsWith,
   reviewedProfileCatalog,
   type SavedCanonicalCandidateProfileSummary,
   savedCanonicalCandidateProfileLabel,
@@ -17,6 +18,7 @@ describe("saved canonical candidate profile summaries", () => {
       status: "draft",
       updatedAt: "2026-09-30T12:00:00.000Z",
       reviewedVersion: 2,
+      versions: [],
     },
     {
       profileId: "engineer",
@@ -24,6 +26,7 @@ describe("saved canonical candidate profile summaries", () => {
       status: "reviewed",
       updatedAt: "2026-09-29T12:00:00.000Z",
       reviewedVersion: 1,
+      versions: [],
     },
   ];
 
@@ -108,6 +111,7 @@ describe("reviewed profile catalog", () => {
         latestVersion: 1,
         status: "draft",
         updatedAt: "2026-09-30T12:00:00.000Z",
+        versions: [{ version: 1, status: "draft" }],
       },
       {
         profileId: "engineer",
@@ -115,7 +119,23 @@ describe("reviewed profile catalog", () => {
         status: "draft",
         updatedAt: "2026-09-29T12:00:00.000Z",
         reviewedVersion: 1,
+        versions: [
+          { version: 1, status: "reviewed" },
+          { version: 2, status: "draft" },
+        ],
       },
+    ]);
+  });
+
+  it("lists a version saved after the summary was read", () => {
+    const listed = [
+      { version: 1, status: "reviewed" },
+      { version: 2, status: "draft" },
+    ] as const;
+    expect(profileVersionsWith(listed, { version: 2, status: "draft" })).toEqual(listed);
+    expect(profileVersionsWith(listed, { version: 3, status: "reviewed" })).toEqual([
+      ...listed,
+      { version: 3, status: "reviewed" },
     ]);
   });
 });
