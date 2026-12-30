@@ -37,6 +37,14 @@ describe("the web stylesheet beside the shared screens", () => {
     expect(select).toContain("min-height: 0;");
   });
 
+  it("keeps Buy credits inside the icon rail by letting its words wrap", () => {
+    for (const menu of [".app-menu", ".app-menu-tight"]) {
+      const button = rule(styles, `  ${menu} .app-menu-host .buy-credits > .button`);
+      expect(button).toContain("white-space: normal;");
+      expect(button).toContain("width: 100%;");
+    }
+  });
+
   it("lets the two-column screens grow under the shell's bars on a wide window", () => {
     // The shell's `> .shell-screens > * { flex: none }` rule carries a :has() and outranked the
     // screens' own `flex: 1 1 auto`; with size containment they shrank to nothing and every wide
