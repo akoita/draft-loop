@@ -2895,6 +2895,16 @@ button.small:where(:not(.shared-screens *), .app-menu-host *) {
     padding-inline: 0.25rem;
     white-space: normal;
   }
+
+  .app-menu .app-menu-host .buy-credits > .button {
+    justify-content: center;
+    width: 100%;
+    padding: 0.25rem 0.125rem;
+    font-size: 0.75rem;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+  }
 }
 
 @media (min-width: 1025px) and (max-width: 1440px) {
@@ -2912,6 +2922,16 @@ button.small:where(:not(.shared-screens *), .app-menu-host *) {
     justify-content: center;
     gap: 0.25rem;
     padding-inline: 0.25rem;
+    white-space: normal;
+  }
+
+  .app-menu-tight .app-menu-host .buy-credits > .button {
+    justify-content: center;
+    width: 100%;
+    padding: 0.25rem 0.125rem;
+    font-size: 0.75rem;
+    line-height: 1.25;
+    text-align: center;
     white-space: normal;
   }
 }
