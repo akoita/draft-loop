@@ -3496,10 +3496,6 @@ msgstr "Could not load reviewed profiles. Refresh to try again."
 msgid "Could not load that reviewed profile version. Choose it again or load by name."
 msgstr "Could not load that reviewed profile version. Choose it again or load by name."
 
-#: packages/ui/src/profile.tsx
-msgid "Could not load that saved profile. Choose it again or load by name."
-msgstr "Could not load that saved profile. Choose it again or load by name."
-
 #: apps/web/src/operator-funnel.tsx
 msgid "Counts only, from existing records: no organisation is named or shown alone, and no candidate material is read. Weeks run Monday to Sunday, UTC."
 msgstr "Counts only, from existing records: no organisation is named or shown alone, and no candidate material is read. Weeks run Monday to Sunday, UTC."
@@ -6310,14 +6306,6 @@ msgstr "Loading saved knowledge…"
 msgid "Loading the brief…"
 msgstr "Loading the brief…"
 
-#: packages/ui/src/profile.tsx
-msgid "Loading the saved profile locally…"
-msgstr "Loading the saved profile locally…"
-
-#: packages/ui/src/profile.tsx
-msgid "Loading the selected reviewed profile locally…"
-msgstr "Loading the selected reviewed profile locally…"
-
 #: packages/ui/src/writing-policy-history.tsx
 msgid "Loading the version…"
 msgstr "Loading the version…"
@@ -6334,7 +6322,7 @@ msgstr "Loading your accomplishments…"
 msgid "Loading your applications"
 msgstr "Loading your applications"
 
-#: packages/ui/src/profile-status-view.tsx
+#: packages/ui/src/profile.tsx
 msgid "Loading your profile…"
 msgstr "Loading your profile…"
 
@@ -13428,6 +13416,7 @@ msgstr "trust and policy summary"
 #: packages/ui/src/job-description-panel.tsx
 #: packages/ui/src/job-requirements-extraction.tsx
 #: packages/ui/src/opportunity-brief-review.tsx
+#: packages/ui/src/profile.tsx
 #: packages/ui/src/writing-policy-editor.tsx
 msgid "Try again"
 msgstr "Try again"
@@ -14976,6 +14965,10 @@ msgstr "Your plan's runs for today are used. Try again later."
 #: packages/ui/src/application-steps-model.ts
 msgid "Your profile"
 msgstr "Your profile"
+
+#: packages/ui/src/profile.tsx
+msgid "Your profile could not be loaded."
+msgstr "Your profile could not be loaded."
 
 #. placeholder {0}: profileText ?? ""
 #: apps/web/src/certifications-model.ts

@@ -74,11 +74,18 @@ export function createProfile(
       throw error;
     }
   };
-  const savedVersions = async (workspace: string) => {
-    const { versions } = await client.call("GET /v1/workspaces/{workspaceId}/profiles", {
-      path: { workspaceId: workspace },
-    });
-    return versions;
+  // The catalog and the summaries come from the same large list, and a page asks for both at once:
+  // calls made while one is on its way share its answer. A finished read is never reused.
+  const reading = new Map<string, Promise<readonly ApiSchemas["CareerProfile"][]>>();
+  const savedVersions = (workspace: string) => {
+    const underWay = reading.get(workspace);
+    if (underWay !== undefined) return underWay;
+    const read = client
+      .call("GET /v1/workspaces/{workspaceId}/profiles", { path: { workspaceId: workspace } })
+      .then(({ versions }) => versions)
+      .finally(() => reading.delete(workspace));
+    reading.set(workspace, read);
+    return read;
   };
 
   return {

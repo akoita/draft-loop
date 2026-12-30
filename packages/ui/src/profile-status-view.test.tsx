@@ -65,13 +65,13 @@ describe("profile status summary", () => {
     expect(html).not.toContain("Used for applications");
   });
 
-  it("says loading instead of a guessed status and marks the profile in use", () => {
+  it("claims no status until the profile is read", () => {
     const html = renderToStaticMarkup(
-      <ProfileStatusSummary titleId="profile-title" status={needsReview} loading selected />,
+      <ProfileStatusSummary titleId="profile-title" status={needsReview} known={false} />,
     );
-    expect(html).toContain("Loading your profile…");
     expect(html).not.toContain(needsReview.label);
-    expect(html).toContain("Used for applications");
+    expect(html).not.toContain(needsReview.detail);
+    expect(html).not.toContain("data-status");
   });
 });
 
@@ -197,15 +197,12 @@ describe("career profile page layout", () => {
   const primary = html.slice(0, detailsAt);
   const details = html.slice(detailsAt);
 
-  it("leads with the status, then one primary action with its approval", () => {
+  it("claims no missing profile and offers no generation before the saved one is read", () => {
     expect(detailsAt).toBeGreaterThan(0);
-    expect(primary).toContain("No profile yet");
-    expect(primary).toMatch(/<button[^>]*>Generate profile<\/button>/u);
-    expect(primary.indexOf("No profile yet")).toBeLessThan(primary.indexOf("Generate profile"));
-    expect(primary).toContain("Send my career evidence to Anthropic to build the profile.");
-    // The approval beside Generate is the only checkbox; More options adds none.
-    expect((html.match(/type="checkbox"/gu) ?? []).length).toBe(1);
-    expect((primary.match(/type="checkbox"/gu) ?? []).length).toBe(1);
+    expect(visibleText(primary)).toContain("Loading your profile…");
+    expect(html).not.toContain("No profile yet");
+    expect(html).not.toContain("Generate profile");
+    expect(html).not.toContain('type="checkbox"');
   });
 
   it("keeps the name, pickers and history folded under More options", () => {
