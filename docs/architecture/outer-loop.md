@@ -80,6 +80,9 @@ sequenceDiagram
   `syntheticOrganisations` counts how many it skipped.
 - **Tenant isolation.** Spans are read one organisation at a time, acting as
   that organisation, so row-level security still applies. Only counts leave.
+- **One count per run.** The digest's `quality` counts each run once a day, by
+  its latest arrival at review and that arrival's running cost (#4217). A run
+  that reaches review on two UTC days counts on both.
 - **Member outcomes.** The digest's `outcomes` count, per author and critic
   model, findings accepted or rejected, drafts exported, runs refunded and
   runs stopped, plus `feedbackNotes` sent that day. A run without an

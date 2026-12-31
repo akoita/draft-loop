@@ -55,19 +55,37 @@ const round = (value: number, places = 4): number => {
   return Math.round(value * factor) / factor;
 };
 
+/** Whether `a` records a later arrival at review than `b`: a later round, or more cost in the same one. */
+function isLaterArrival(a: RunSpanAttributes, b: RunSpanAttributes): boolean {
+  const rounds = (number(a["draftloop.round"]) ?? 0) - (number(b["draftloop.round"]) ?? 0);
+  if (rounds !== 0) return rounds > 0;
+  return (number(a["draftloop.estimated_usd"]) ?? 0) > (number(b["draftloop.estimated_usd"]) ?? 0);
+}
+
+/**
+ * The day's evaluations, one per run: its latest arrival at review. The cost adds up over a run's
+ * rounds, so that arrival holds all of it (#4217). A job delivered twice records the same arrival
+ * twice (#3510), which this also counts once. Spans come in no particular order.
+ */
+function latestEvaluations(spans: readonly QualitySpan[]): readonly RunSpanAttributes[] {
+  const withoutRun: RunSpanAttributes[] = [];
+  const latest = new Map<string, RunSpanAttributes>();
+  for (const { runId, name, attributes } of spans) {
+    if (name !== "evaluate_run") continue;
+    if (runId === undefined) {
+      withoutRun.push(attributes);
+      continue;
+    }
+    const known = latest.get(runId);
+    if (known === undefined || isLaterArrival(attributes, known)) latest.set(runId, attributes);
+  }
+  return [...withoutRun, ...latest.values()];
+}
+
 /** Reduces one day's spans to its quality section. */
 export function digestQuality(spans: readonly QualitySpan[]): DigestQuality {
   const pairs = new Map<string, DigestQualityPair>();
-  // A run job delivered twice can record the same arrival at review twice (#3510): count it once.
-  const arrivals = new Set<string>();
-  for (const span of spans) {
-    if (span.name !== "evaluate_run") continue;
-    const a = span.attributes;
-    if (span.runId !== undefined) {
-      const arrival = `${span.runId}\u0000${String(a["draftloop.round"])}`;
-      if (arrivals.has(arrival)) continue;
-      arrivals.add(arrival);
-    }
+  for (const a of latestEvaluations(spans)) {
     const authorModel = text(a["draftloop.quality.author_model"]);
     const criticModel = text(a["gen_ai.request.model"]);
     const key = `${authorModel}\u0000${criticModel}`;
