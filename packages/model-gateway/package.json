@@ -20,7 +20,7 @@
     "@draft-loop/domain": "workspace:*",
     "@draft-loop/providers": "workspace:*",
     "@draft-loop/schemas": "workspace:*",
-    "@google-cloud/secret-manager": "7.2.0",
+    "@google-cloud/secret-manager": "8.1.0",
     "@google-cloud/speech": "8.3.0",
     "@google-cloud/text-to-speech": "7.3.0",
     "openai": "7.72.0",
