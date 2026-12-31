@@ -57,6 +57,53 @@ describe("digestQuality", () => {
     });
   });
 
+  it("counts a run once, by its latest round and final cost (#4217)", () => {
+    const first = {
+      runId: "run-a",
+      ...evaluated({
+        "draftloop.round": 1,
+        "draftloop.quality.ready": false,
+        "draftloop.quality.readiness": 0.4,
+        "draftloop.quality.uncovered": 3,
+        "draftloop.quality.error_findings": 2,
+        "draftloop.estimated_usd": 1,
+      }),
+    };
+    const second = {
+      runId: "run-a",
+      ...evaluated({
+        "draftloop.round": 2,
+        "draftloop.quality.ready": true,
+        "draftloop.quality.readiness": 0.9,
+        "draftloop.quality.uncovered": 1,
+        "draftloop.quality.error_findings": 0,
+        "draftloop.estimated_usd": 1.5,
+      }),
+    };
+    // The span store returns no particular order.
+    for (const spans of [
+      [first, second],
+      [second, first],
+    ]) {
+      const quality = digestQuality(spans);
+      expect(quality).toMatchObject({
+        runs: 1,
+        ready: 1,
+        estimatedUsd: 1.5,
+        costPerReadyDraft: 1.5,
+      });
+      expect(quality.pairs).toEqual([
+        expect.objectContaining({
+          runs: 1,
+          readinessSum: 0.9,
+          readinessRuns: 1,
+          uncoveredSum: 1,
+          errorFindingsSum: 0,
+        }),
+      ]);
+    }
+  });
+
   it("counts a run's arrival at review once when its job recorded it twice (#3510)", () => {
     const arrival = {
       runId: "run-a",
@@ -65,11 +112,9 @@ describe("digestQuality", () => {
     const quality = digestQuality([
       arrival,
       arrival,
-      { ...arrival, attributes: { ...arrival.attributes, "draftloop.round": 3 } },
-      { runId: "run-b", ...evaluated({ "draftloop.round": 2 }) },
+      { runId: "run-b", ...evaluated({ "draftloop.round": 2, "draftloop.estimated_usd": 0.2 }) },
     ]);
-    expect(quality.runs).toBe(3);
-    expect(quality.pairs[0]).toMatchObject({ runs: 3, estimatedUsd: 0.6 });
+    expect(quality.pairs[0]).toMatchObject({ runs: 2, estimatedUsd: 0.5 });
   });
 
   it("is empty on a day with no evaluated run", () => {
